@@ -154,7 +154,7 @@ function CompactSidebarUsage() {
                 [
                   text(limit.label),
                   number(limit),
-                  bar(limit, mix, fill, { marginRight: time ? 54 : 0 }),
+                  bar(limit, mix, fill, { marginRight: time ? 50 : 0 }),
                   time
                     ? h(
                         "span",
@@ -171,7 +171,7 @@ function CompactSidebarUsage() {
                           lineHeight: "14px",
                           whiteSpace: "nowrap",
                         },
-                        "↻ " + time,
+                        time,
                       )
                     : null,
                 ],
@@ -217,7 +217,7 @@ function CompactSidebarUsage() {
                       lineHeight: "11px",
                       textAlign: "right",
                     },
-                    time && "↻ " + time,
+                    time,
                   );
                 }),
               ],
