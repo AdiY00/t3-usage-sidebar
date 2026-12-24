@@ -1,6 +1,46 @@
 const sidebarConfigSubscribe = (fn) => SIDEREG.subscribe(SIDEATOM, fn);
 const sidebarConfigRead = () => SIDEREG.get(SIDEATOM);
 const sidebarDirection = (s) => s.usageLimitsShowUsed;
+function sidebarAccounts(driver, windows, read) {
+  const found = new Map();
+  for (const w of windows)
+    for (const { account, window } of w.members ?? [
+      { account: { key: driver }, window: w },
+    ]) {
+      const limit = read(window);
+      if (!Number.isFinite(limit.value)) continue;
+      if (!found.has(account.key))
+        found.set(account.key, {
+          key: account.key,
+          name: account.displayName,
+          accent: account.accentColor,
+          limits: [],
+          lines: new Map(),
+        });
+      const { limits, lines } = found.get(account.key);
+      limits.push(limit);
+      // "Weekly · Fable" pairs with "Session · Fable"; anything but session and weekly stands alone.
+      const kind = /^(session|weekly)$/.test(window.kind) ? window.kind : "other";
+      const scope =
+        kind === "other"
+          ? limit.label
+          : limit.label
+              .replace(/\b(session|weekly|\d+-(hour|day))\b/i, "")
+              .replace(/^[\s·]+|[\s·]+$/g, "");
+      if (!lines.has(scope)) lines.set(scope, { scope });
+      lines.get(scope)[kind] = limit;
+    }
+  // A limit for some models only stays in the tooltip until it is used.
+  return [...found.values()].map((account) => ({
+    ...account,
+    lines: [...account.lines.values()].filter(
+      (line, i) =>
+        i === 0 ||
+        line.other ||
+        [line.session, line.weekly].some((limit) => limit?.left < 100),
+    ),
+  }));
+}
 function useSidebarData() {
   const configs = Z.useSyncExternalStore(
     sidebarConfigSubscribe,
@@ -21,7 +61,8 @@ function useSidebarData() {
     for (const [id, serverConfig] of configs)
       if (serverConfig)
         entries.set(id, { entry: { target: { label: "" } }, serverConfig });
-    const pools = Tc(Mo(entries), now);
+    const accounts = Mo(entries);
+    const pools = Tc(accounts, now);
     for (const { serverConfig } of entries.values()) {
       for (const src of serverConfig.usageLimitSources ?? [])
         for (const account of src.quotaAccounts ?? []) {
@@ -36,6 +77,7 @@ function useSidebarData() {
               group.windows.push(w);
         }
     }
+    const order = accounts.map((a) => a.key);
     const groups = pools
       .map(({ driver, windows }) => ({
         driver,
@@ -47,24 +89,15 @@ function useSidebarData() {
             opencode: "OpenCode",
             openCode: "OpenCode",
           }[driver] || driver,
-        rows: windows
-          .map((w) => {
-            const parts = (w.members?.map((m) => m.window) ?? [w]).map(
-              (part) => ({
-                value: As(eu(part), used),
-                marker: Ir(part, now),
-                reset: Date.parse(part.resetsAt),
-              }),
-            );
-            return {
-              label: w.label || w.kind,
-              value: As(w.remainingPercent ?? eu(w), used),
-              parts,
-            };
-          })
-          .filter((r) => Number.isFinite(r.value)),
+        accounts: sidebarAccounts(driver, windows, (w) => ({
+          label: w.label || w.kind,
+          left: eu(w),
+          value: As(eu(w), used),
+          marker: Ir(w, now),
+          reset: Date.parse(w.resetsAt),
+        })).sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)),
       }))
-      .filter((g) => g.rows.length);
+      .filter((g) => g.accounts.length);
     return { groups, used, now, Icon };
   }, [configs, used, now, Icon]);
 }

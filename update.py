@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -196,17 +197,28 @@ def running_archive():
             continue
 
 
-def extract(f, base, tree, target):
+def mac_archive():
+    apps = [os.environ["T3_APP"]] if "T3_APP" in os.environ else []
+    found = [Path(p) for p in apps] or sorted(Path("/Applications").glob("T3 Code*.app"))
+    if len(found) != 1:
+        raise SystemExit(f"Set T3_APP to your T3 Code app ({len(found)} found)")
+    return found[0] / "Contents/Resources/app.asar"
+
+
+def extract(f, base, tree, target, unpacked):
     target.mkdir(exist_ok=True)
     for name, item in tree["files"].items():
         if name in ("", ".", "..") or Path(name).name != name:
             raise ValueError("Invalid archive path")
         path = target / name
         if "files" in item:
-            extract(f, base, item, path)
+            extract(f, base, item, path, unpacked / name)
             continue
-        f.seek(base + int(item["offset"]))
-        data = f.read(item["size"])
+        if item.get("unpacked"):
+            data = (unpacked / name).read_bytes()
+        else:
+            f.seek(base + int(item["offset"]))
+            data = f.read(item["size"])
         if (
             len(data) != item["size"]
             or hashlib.sha256(data).hexdigest() != item["integrity"]["hash"]
@@ -215,19 +227,20 @@ def extract(f, base, tree, target):
         path.write_bytes(data)
 
 
-def linux():
+def desktop(archive):
     import json
     import struct
 
-    archive = running_archive()
     if not archive:
         print("Waiting for T3 desktop")
         return
     with archive.open("rb") as f:
         _, size, _, length = struct.unpack("<4I", f.read(16))
         tree = json.loads(f.read(length))
+        unpacked = Path(str(archive) + ".unpacked")
         for key in ["apps", "server", "dist", "client"]:
             tree = tree["files"][key]
+            unpacked /= key
         digest = hashlib.sha256(json.dumps(tree, sort_keys=True).encode())
         for name in ["update.py", "view.js", "source.js"]:
             digest.update((here / name).read_bytes())
@@ -241,7 +254,7 @@ def linux():
         live.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=live.parent) as tmp:
             src = Path(tmp)
-            extract(f, 8 + size, tree, src)
+            extract(f, 8 + size, tree, src, unpacked)
             publish(src, live, version)
 
 
@@ -269,4 +282,4 @@ if __name__ == "__main__":
     if "microsoft" in os.uname().release.lower() or os.getenv("T3_WINDOWS_HOME"):
         wsl()
     else:
-        linux()
+        desktop(mac_archive() if sys.platform == "darwin" else running_archive())

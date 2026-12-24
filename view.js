@@ -17,13 +17,90 @@ function CompactSidebarUsage() {
         ? Math.floor(m / 60) + "h " + (m % 60) + "m"
         : m + "m";
   }
+  // When the limit ends at the average speed since its last reset, if that is before the next one.
+  function runsOut({ left, marker, reset }) {
+    if (!(left < marker - 5 && marker < 100 && reset > now)) return "";
+    const elapsed = ((reset - now) * (100 - marker)) / marker;
+    return timer(now + (elapsed * left) / (100 - left));
+  }
   const mode = used ? "used" : "left";
+  const describe = (limit) =>
+    [
+      limit.label,
+      pct(limit.value) + " " + mode,
+      timer(limit.reset) && "resets in " + timer(limit.reset),
+      runsOut(limit) && "runs out in " + runsOut(limit),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  const hint = (name, limits) => {
+    const title = [name, ...limits.map(describe)].join("\n");
+    return { title, "aria-label": title };
+  };
   const muted = { opacity: 0.72, fontSize: 10, fontWeight: 500 };
   const truncate = {
     whiteSpace: "nowrap",
     overflow: "hidden",
     textOverflow: "ellipsis",
   };
+  const grid = (bars) => ({
+    display: "grid",
+    alignItems: "center",
+    gridTemplateColumns: "minmax(42px, 26%)" + " 32px minmax(0,1fr)".repeat(bars),
+    gap: 6,
+    marginBottom: 3,
+  });
+  const text = (label) =>
+    h("span", { ...truncate, fontSize: 11, opacity: 0.86 }, label);
+  const number = (limit) =>
+    h(
+      "strong",
+      { fontSize: 12, textAlign: "right", letterSpacing: "-.03em" },
+      pct(limit.value),
+    );
+  const mixer = (color) => (n) =>
+    "color-mix(in srgb," + color + " " + n + "%,transparent)";
+  const bar = (limit, mix, fill, style) =>
+    h(
+      "div",
+      {
+        height: 16,
+        position: "relative",
+        overflow: "hidden",
+        borderRadius: 4,
+        background:
+          "repeating-linear-gradient(-45deg," +
+          mix(15) +
+          " 0 1px, transparent 1px 4px)",
+        boxShadow: "inset 0 0 0 1px " + mix(12),
+        ...style,
+      },
+      [
+        h(
+          "div",
+          {
+            height: "100%",
+            width: pct(limit.value),
+            background: "var(--sidebar, var(--background))",
+          },
+          h("div", { height: "100%", background: mix(fill) }),
+        ),
+        Number.isFinite(limit.marker)
+          ? h("div", {
+              position: "absolute",
+              insetBlock: 1,
+              left:
+                "clamp(1px," +
+                pct(used ? 100 - limit.marker : limit.marker) +
+                ",100% - 2px)",
+              width: 1.5,
+              background: "currentColor",
+              boxShadow: "0 0 0 1px var(--sidebar, var(--background))",
+              borderRadius: 1,
+            })
+          : null,
+      ],
+    );
   return h(
     "div",
     {
@@ -34,7 +111,7 @@ function CompactSidebarUsage() {
       fontVariantNumeric: "tabular-nums",
       lineHeight: "1.2",
     },
-    groups.map(({ name, driver, rows }) => {
+    groups.map(({ name, driver, accounts }) => {
       const color = /gemini|antigravity/i.test(driver)
         ? "#8778c3"
         : /claude/i.test(driver)
@@ -42,131 +119,48 @@ function CompactSidebarUsage() {
           : /opencode/i.test(driver)
             ? "#54accd"
             : "currentColor";
-      const mix = (n) =>
-        "color-mix(in srgb," + color + " " + n + "%,transparent)";
-      return h("section", { padding: "4px 3px" }, [
-        h(
-          "div",
-          {
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            fontSize: 12,
-            fontWeight: 600,
-            marginBottom: 5,
-          },
-          [
-            Icon &&
-              Q.jsx(Icon, {
-                driverKind: driver,
-                displayName: name,
-                iconClassName: "size-3.5",
-              }),
-            h("span", truncate, name),
-            h("span", { flex: 1, height: 1, background: mix(16) }),
-            h("span", muted, mode),
-          ],
-        ),
-        ...rows.map(({ label, value, parts }, i) => {
-          const title =
-            name +
-            " · " +
-            label +
-            " · " +
-            pct(value) +
-            " " +
-            mode +
-            "\n" +
-            parts
-              .map(
-                (p) =>
-                  pct(p.value) +
-                  " " +
-                  mode +
-                  (timer(p.reset) ? " · resets in " + timer(p.reset) : ""),
-              )
-              .join("\n");
-          const next = Math.min(
-            ...parts.map((p) => p.reset).filter((t) => t > now),
-          );
-          const time = Number.isFinite(next) ? timer(next) : "";
-          return h(
+      const mix = mixer(color);
+      const fill = color === "currentColor" ? 30 : 40;
+      const line = h("span", { flex: 1, height: 1, background: mix(16) });
+      const heading = { display: "flex", alignItems: "center", gap: 6 };
+      const title = [
+        Icon &&
+          Q.jsx(Icon, {
+            driverKind: driver,
+            displayName: name,
+            iconClassName: "size-3.5",
+          }),
+        h("span", truncate, name),
+        line,
+      ];
+      const titleStyle = { fontSize: 12, fontWeight: 600, marginBottom: 5 };
+      if (accounts.length === 1) {
+        const [{ limits, lines }] = accounts;
+        return h("section", { padding: "4px 3px" }, [
+          h(
             "div",
-            {
-              display: "grid",
-              alignItems: "center",
-              gridTemplateColumns: "minmax(42px, 26%) 32px minmax(0,1fr)",
-              gap: 6,
-              marginBottom: 3,
-            },
-            [
-              h("span", { ...truncate, fontSize: 11, opacity: 0.86 }, label),
-              h(
-                "strong",
-                { fontSize: 12, textAlign: "right", letterSpacing: "-.03em" },
-                pct(value),
-              ),
-              h(
+            { ...heading, ...titleStyle },
+            [...title, h("span", muted, mode)],
+            hint(name, limits),
+          ),
+          ...lines
+            .flatMap(({ session, weekly, other }) => [session, weekly, other])
+            .filter(Boolean)
+            .map((limit) => {
+              const time = timer(limit.reset);
+              return h(
                 "div",
-                {
-                  position: "relative",
-                  display: "flex",
-                  gap: 2,
-                  height: 16,
-                  marginRight: time ? 54 : 0,
-                },
+                { ...grid(1), position: "relative" },
                 [
-                  ...parts.map((p) =>
-                    h(
-                      "div",
-                      {
-                        flex: 1,
-                        position: "relative",
-                        overflow: "hidden",
-                        borderRadius: 4,
-                        background:
-                          "repeating-linear-gradient(-45deg," +
-                          mix(15) +
-                          " 0 1px, transparent 1px 4px)",
-                        boxShadow: "inset 0 0 0 1px " + mix(12),
-                      },
-                      [
-                        h(
-                          "div",
-                          {
-                            height: "100%",
-                            width: pct(p.value),
-                            background: "var(--sidebar, var(--background))",
-                          },
-                          h("div", {
-                            height: "100%",
-                            background: mix(color === "currentColor" ? 30 : 40),
-                          }),
-                        ),
-                        Number.isFinite(p.marker)
-                          ? h("div", {
-                              position: "absolute",
-                              insetBlock: 1,
-                              left:
-                                "clamp(1px," +
-                                pct(used ? 100 - p.marker : p.marker) +
-                                ",100% - 2px)",
-                              width: 1.5,
-                              background: "currentColor",
-                              boxShadow:
-                                "0 0 0 1px var(--sidebar, var(--background))",
-                              borderRadius: 1,
-                            })
-                          : null,
-                      ],
-                    ),
-                  ),
+                  text(limit.label),
+                  number(limit),
+                  bar(limit, mix, fill, { marginRight: time ? 54 : 0 }),
                   time
                     ? h(
                         "span",
                         {
                           position: "absolute",
-                          right: -54,
+                          right: 0,
                           top: 1,
                           borderRadius: 3,
                           padding: "0 3px",
@@ -181,9 +175,41 @@ function CompactSidebarUsage() {
                       )
                     : null,
                 ],
-              ),
-            ],
-            { title, "aria-label": title },
+                hint(name, [limit]),
+              );
+            }),
+        ]);
+      }
+      const pair = { ...heading, gridColumn: "span 2", minWidth: 0 };
+      return h("section", { padding: "4px 3px" }, [
+        h("div", { ...grid(2), ...titleStyle }, [
+          h("span", pair, title),
+          h("span", { ...muted, textAlign: "right" }, "session"),
+          h("span", pair, [line, h("span", muted, "weekly")]),
+        ]),
+        ...accounts.flatMap((account) => {
+          const own = account.accent ? mixer(account.accent) : mix;
+          const ownFill = account.accent ? 60 : fill;
+          const who = account.name ?? name;
+          return account.lines.map(({ scope, session, weekly, other }, i) =>
+            h(
+              "div",
+              grid(2),
+              [
+                text(i ? scope : who),
+                ...(other
+                  ? [
+                      number(other),
+                      bar(other, own, ownFill, { gridColumn: "span 3" }),
+                    ]
+                  : [session, weekly].flatMap((limit) =>
+                      limit
+                        ? [number(limit), bar(limit, own, ownFill)]
+                        : [h("span", { gridColumn: "span 2" })],
+                    )),
+              ],
+              hint(who, account.limits),
+            ),
           );
         }),
       ]);

@@ -1,18 +1,34 @@
 # T3 Usage Sidebar
 
-See your provider limits above the original **Usage** button in T3 Code. Each row shows a percentage, a pace marker, and the time until reset. Multiple accounts get separate bar segments.
+See your provider limits above the original **Usage** button in T3 Code. Each row shows a percentage, a pace marker, and the time until reset. Hover a row for the details. If you are using a limit faster than it resets, the tooltip also says when it runs out.
 
 ![T3 sidebar showing Codex, Claude, OpenCode and Antigravity usage with reset countdowns](screenshot.png)
+
+Several accounts of one provider get a row each, in the color you gave them in T3.
+
+![Four Claude accounts, each with its own session and weekly bar](accounts.png)
+
+A limit that covers only some models stays in the tooltip until you use it.
 
 The sidebar follows T3’s **Show usage consumed** setting. It reads the provider data already available to T3 and refreshes the countdowns every 30 seconds.
 
 ## How it works
 
-This unofficial patch builds a [custom desktop frontend](https://t3.codes/docs/custom-frontends) from your local T3 installation. It leaves the installed app intact. A systemd user timer checks for changes every five minutes and keeps one previous build.
+This unofficial patch builds a [custom desktop frontend](https://t3.codes/docs/custom-frontends) from your local T3 installation. It leaves the installed app intact. A systemd user timer (launchd on macOS) checks for changes every five minutes and keeps one previous build.
 
 Developed against T3 Code 0.1.17. The patch depends on internal JavaScript names and patterns that can change between releases. If matching or syntax checks fail, the current build stays in place. A successful build can still have runtime issues. Review the code before trusting a custom frontend.
 
-## Install
+## Install on macOS
+
+You need Python 3 (`xcode-select --install`). T3 itself does the syntax check, so Node.js is not required.
+
+```sh
+./install-macos.sh
+```
+
+The script adds a launchd agent that rebuilds the frontend within five minutes of a T3 update. Its log is `~/.local/share/t3-sidebar/update.log`. If you have more than one T3 app, set `T3_APP=/path/to/T3.app` first. Then select `~/.t3/frontends/sidebar-usage` as described below. To stop updates, run `launchctl bootout gui/$(id -u)/t3-sidebar` and delete `~/Library/LaunchAgents/t3-sidebar.plist`.
+
+## Install on Linux or Windows
 
 Use Linux or WSL with systemd user services, Python 3, and Node.js. Run these commands from the repository root. This installs the updater under your user account and replaces any earlier copy of these scripts and units.
 
@@ -44,6 +60,7 @@ After the first successful build, open **View → Use Custom Frontend…** in T3
 
 | Platform | Folder |
 | --- | --- |
+| macOS | `~/.t3/frontends/sidebar-usage` |
 | Linux | `~/.t3/frontends/sidebar-usage` |
 | Windows | `C:\Users\YOUR_NAME\.t3\frontends\sidebar-usage` |
 
