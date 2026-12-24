@@ -105,7 +105,7 @@ function CompactSidebarUsage() {
     "div",
     {
       margin: "0 4px",
-      maxHeight: "min(34vh,340px)",
+      maxHeight: "min(42vh,340px)",
       overflowY: "auto",
       scrollbarWidth: "thin",
       fontVariantNumeric: "tabular-nums",
@@ -140,7 +140,7 @@ function CompactSidebarUsage() {
           h(
             "div",
             { ...heading, ...titleStyle },
-            [...title, h("span", muted, mode)],
+            title,
             hint(name, limits),
           ),
           ...lines
@@ -191,26 +191,39 @@ function CompactSidebarUsage() {
           const own = account.accent ? mixer(account.accent) : mix;
           const ownFill = account.accent ? 60 : fill;
           const who = account.name ?? name;
-          return account.lines.map(({ scope, session, weekly, other }, i) =>
-            h(
+          return account.lines.map(({ scope, session, weekly, other }, i) => {
+            const limits = other ? [other] : [session, weekly];
+            return h(
               "div",
-              grid(2),
+              { ...grid(2), rowGap: 2, marginBottom: 5 },
               [
                 text(i ? scope : who),
-                ...(other
-                  ? [
-                      number(other),
-                      bar(other, own, ownFill, { gridColumn: "span 3" }),
-                    ]
-                  : [session, weekly].flatMap((limit) =>
-                      limit
-                        ? [number(limit), bar(limit, own, ownFill)]
-                        : [h("span", { gridColumn: "span 2" })],
-                    )),
+                ...limits.flatMap((limit) =>
+                  limit
+                    ? [
+                        number(limit),
+                        bar(limit, own, ownFill, other && { gridColumn: "span 3" }),
+                      ]
+                    : [h("span", { gridColumn: "span 2" })],
+                ),
+                h("span"),
+                ...limits.map((limit) => {
+                  const time = limit && timer(limit.reset);
+                  return h(
+                    "span",
+                    {
+                      ...muted,
+                      gridColumn: other ? "span 4" : "span 2",
+                      lineHeight: "11px",
+                      textAlign: "right",
+                    },
+                    time && "↻ " + time,
+                  );
+                }),
               ],
               hint(who, account.limits),
-            ),
-          );
+            );
+          });
         }),
       ]);
     }),
