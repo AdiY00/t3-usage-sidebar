@@ -1,0 +1,45 @@
+{
+  "name": "t3-usage-sidebar",
+  "version": "1.0.0",
+  "description": "See your provider usage limits in the T3 Code sidebar",
+  "keywords": [
+    "t3",
+    "t3-code",
+    "usage",
+    "limits",
+    "sidebar"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AdiY00/t3-usage-sidebar.git"
+  },
+  "type": "module",
+  "bin": "./dist/cli.mjs",
+  "files": [
+    "dist"
+  ],
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "check": "tsc",
+    "test": "tsdown && node --test",
+    "prepublishOnly": "npm run check && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2"
+  }
+}
