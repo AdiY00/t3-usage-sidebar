@@ -1,0 +1,8 @@
+[Unit]
+Description=Check for T3 sidebar updates
+[Timer]
+OnStartupSec=45s
+OnUnitActiveSec=5min
+AccuracySec=15s
+[Install]
+WantedBy=timers.target
