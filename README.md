@@ -4,7 +4,7 @@ See your provider limits above the original **Usage** button in T3 Code. Each ro
 
 ![T3 sidebar showing Codex, Claude, OpenCode and Antigravity usage with reset countdowns](screenshot.png)
 
-Several accounts of one provider get a row each, in the color you gave them in T3.
+Several accounts of one provider get a row each. What is left has the color you gave the account in T3; what is used has the provider’s color.
 
 ![Four Claude accounts, each with its own session and weekly bar](accounts.png)
 

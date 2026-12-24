@@ -60,7 +60,7 @@ function CompactSidebarUsage() {
     );
   const mixer = (color) => (n) =>
     "color-mix(in srgb," + color + " " + n + "%,transparent)";
-  const bar = (limit, mix, fill, style) =>
+  const bar = (limit, style, mix, fill, stripes = mix(15), edge = mix(12)) =>
     h(
       "div",
       {
@@ -70,9 +70,9 @@ function CompactSidebarUsage() {
         borderRadius: 4,
         background:
           "repeating-linear-gradient(-45deg," +
-          mix(15) +
+          stripes +
           " 0 1px, transparent 1px 4px)",
-        boxShadow: "inset 0 0 0 1px " + mix(12),
+        boxShadow: "inset 0 0 0 1px " + edge,
         ...style,
       },
       [
@@ -242,7 +242,7 @@ function CompactSidebarUsage() {
                 [
                   text(limit.label),
                   number(limit),
-                  bar(limit, mix, fill, { marginRight: time ? 50 : 0 }),
+                  bar(limit, { marginRight: time ? 50 : 0 }, mix, fill),
                   time
                     ? h(
                         "span",
@@ -277,7 +277,11 @@ function CompactSidebarUsage() {
         ]),
         ...accounts.flatMap((account) => {
           const own = account.accent ? mixer(account.accent) : mix;
-          const ownFill = account.accent ? 60 : fill;
+          // What is left has the account's color, what is used the provider's.
+          const [solid, rest] = used ? [mix, own] : [own, mix];
+          const colors = account.accent
+            ? [solid, 60, rest(70), rest(35)]
+            : [mix, fill];
           const who = account.name ?? name;
           return account.lines.map(({ scope, session, weekly, other }, i) => {
             const limits = other ? [other] : [session, weekly];
@@ -290,7 +294,7 @@ function CompactSidebarUsage() {
                   limit
                     ? [
                         number(limit),
-                        bar(limit, own, ownFill, other && { gridColumn: "span 3" }),
+                        bar(limit, other && { gridColumn: "span 3" }, ...colors),
                       ]
                     : [h("span", { gridColumn: "span 2" })],
                 ),
