@@ -14,11 +14,6 @@ home = Path.home()
 live = home / ".t3/frontends/sidebar-usage"
 node = os.environ.get("T3_SIDEBAR_NODE") or shutil.which("node") or "node"
 ident = r"[$\w]+"
-view = os.environ.get("T3_SIDEBAR_VIEW", "view.js")
-sources = ["update.py", "source.js", view]
-helpers = ["Mo", "Tc", "Es", "eu", "As", "Ir"]
-# The native view also borrows T3's tooltip and router link.
-native = ["Link", "TipTrigger", "TipPopup", "Tip"] if view == "native.js" else []
 
 
 def one(pattern, text):
@@ -64,14 +59,6 @@ def chat(s):
         s,
     )
     mapping.update(zip(["eu", "As", "Ir"], read.groups()))
-    if native:
-        row = one(
-            r"\.jsx\)\((@),\{to:`/usage`,onClick:@,\.\.\.@\}\).{0,2600}?\.jsxs\)\((@),\{render:@,children:\[@,@,@\]\}\).{0,500}?\.jsx\)\((@),\{side:`left`,sideOffset:16,.{0,250}?\.jsxs\)\((@),\{children:\[@,@\]\}\)".replace(
-                "@", ident
-            ),
-            s,
-        )
-        mapping.update(zip(native, row.groups()))
 
     def binding(key):
         m = one(r"([\w$]+) as " + re.escape(mapping[key]) + r"[,}]", s[: a.start()])
@@ -79,7 +66,7 @@ def chat(s):
 
     icon, path = binding("r2")
     imports = []
-    for key in helpers + native:
+    for key in ["Mo", "Tc", "Es", "eu", "As", "Ir"]:
         symbol, module = binding(key)
         imports.append(f'import {{{symbol} as sidebar{key}}} from "{module}";')
     return icon, path, imports
@@ -107,15 +94,14 @@ def main(s, bindings):
         set(re.findall(r"(" + ident + r")\.useSyncExternalStore", s)),
         key=lambda k: s.count(k + ".useSyncExternalStore"),
     )
-    borrowed = {k: "sidebar" + k for k in helpers + native}
-    extra = remap(view, {"Q": anchor[1], "Z": react, **(borrowed if native else {})})
+    extra = remap("view.js", {"Q": anchor[1], "Z": react})
     source = remap(
         "source.js",
         {
             "Z": react,
             "SIDEREG": reg[1],
             "SIDEATOM": reg[2],
-            **borrowed,
+            **{k: "sidebar" + k for k in ["Mo", "Tc", "Es", "eu", "As", "Ir"]},
         },
     )
     extra = (
@@ -256,7 +242,7 @@ def desktop(archive):
             tree = tree["files"][key]
             unpacked /= key
         digest = hashlib.sha256(json.dumps(tree, sort_keys=True).encode())
-        for name in sources:
+        for name in ["update.py", "view.js", "source.js"]:
             digest.update((here / name).read_bytes())
         version = digest.hexdigest()
         marker = live / ".sidebar-version"
@@ -287,7 +273,7 @@ def wsl():
         print("Waiting for T3 to install its matching WSL runtime")
         return
     digest = hashlib.sha256()
-    for name in sources:
+    for name in ["update.py", "view.js", "source.js"]:
         digest.update((here / name).read_bytes())
     publish(runtime / "client", dest, sha + "-" + digest.hexdigest()[:12])
 

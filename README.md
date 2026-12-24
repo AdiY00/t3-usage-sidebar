@@ -1,8 +1,14 @@
 # T3 Usage Sidebar
 
-See your provider limits above the original **Usage** button in T3 Code. Each row shows a percentage, a pace marker, and the time until reset. Multiple accounts get separate bar segments.
+See your provider limits above the original **Usage** button in T3 Code. Each row shows a percentage, a pace marker, and the time until reset. Hover a row for the details. If you are using a limit faster than it resets, the tooltip also says when it runs out.
 
 ![T3 sidebar showing Codex, Claude, OpenCode and Antigravity usage with reset countdowns](screenshot.png)
+
+Several accounts of one provider get a row each, in the color you gave them in T3.
+
+![Four Claude accounts, each with its own session and weekly bar](accounts.png)
+
+A limit that covers only some models stays in the tooltip until you use it.
 
 The sidebar follows T3’s **Show usage consumed** setting. It reads the provider data already available to T3 and refreshes the countdowns every 30 seconds.
 
@@ -17,13 +23,8 @@ Developed against T3 Code 0.1.17. The patch depends on internal JavaScript names
 You need Python 3 (`xcode-select --install`). T3 itself does the syntax check, so Node.js is not required.
 
 ```sh
-./install-macos.sh            # rows in T3's own style, one per account
-./install-macos.sh view.js    # the segmented bars shown above
+./install-macos.sh
 ```
-
-![Native view: one row per account with session and weekly limits](native.png)
-
-In the native view, a model-specific limit gets its own row once you have used some of it. Hover a row for every limit, its pace and its reset time.
 
 The script adds a launchd agent that rebuilds the frontend within five minutes of a T3 update. Its log is `~/.local/share/t3-sidebar/update.log`. If you have more than one T3 app, set `T3_APP=/path/to/T3.app` first. Then select `~/.t3/frontends/sidebar-usage` as described below. To stop updates, run `launchctl bootout gui/$(id -u)/t3-sidebar` and delete `~/Library/LaunchAgents/t3-sidebar.plist`.
 
