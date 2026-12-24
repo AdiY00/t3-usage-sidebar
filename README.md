@@ -8,11 +8,26 @@ The sidebar follows T3’s **Show usage consumed** setting. It reads the provide
 
 ## How it works
 
-This unofficial patch builds a [custom desktop frontend](https://t3.codes/docs/custom-frontends) from your local T3 installation. It leaves the installed app intact. A systemd user timer checks for changes every five minutes and keeps one previous build.
+This unofficial patch builds a [custom desktop frontend](https://t3.codes/docs/custom-frontends) from your local T3 installation. It leaves the installed app intact. A systemd user timer (launchd on macOS) checks for changes every five minutes and keeps one previous build.
 
 Developed against T3 Code 0.1.17. The patch depends on internal JavaScript names and patterns that can change between releases. If matching or syntax checks fail, the current build stays in place. A successful build can still have runtime issues. Review the code before trusting a custom frontend.
 
-## Install
+## Install on macOS
+
+You need Python 3 (`xcode-select --install`). T3 itself does the syntax check, so Node.js is not required.
+
+```sh
+./install-macos.sh            # rows in T3's own style, one per account
+./install-macos.sh view.js    # the segmented bars shown above
+```
+
+![Native view: one row per account with session and weekly limits](native.png)
+
+In the native view, a model-specific limit gets its own row once you have used some of it. Hover a row for every limit, its pace and its reset time.
+
+The script adds a launchd agent that rebuilds the frontend within five minutes of a T3 update. Its log is `~/.local/share/t3-sidebar/update.log`. If you have more than one T3 app, set `T3_APP=/path/to/T3.app` first. Then select `~/.t3/frontends/sidebar-usage` as described below. To stop updates, run `launchctl bootout gui/$(id -u)/t3-sidebar` and delete `~/Library/LaunchAgents/t3-sidebar.plist`.
+
+## Install on Linux or Windows
 
 Use Linux or WSL with systemd user services, Python 3, and Node.js. Run these commands from the repository root. This installs the updater under your user account and replaces any earlier copy of these scripts and units.
 
@@ -44,6 +59,7 @@ After the first successful build, open **View → Use Custom Frontend…** in T3
 
 | Platform | Folder |
 | --- | --- |
+| macOS | `~/.t3/frontends/sidebar-usage` |
 | Linux | `~/.t3/frontends/sidebar-usage` |
 | Windows | `C:\Users\YOUR_NAME\.t3\frontends\sidebar-usage` |
 

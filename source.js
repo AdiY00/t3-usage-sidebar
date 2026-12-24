@@ -21,7 +21,8 @@ function useSidebarData() {
     for (const [id, serverConfig] of configs)
       if (serverConfig)
         entries.set(id, { entry: { target: { label: "" } }, serverConfig });
-    const pools = Tc(Mo(entries), now);
+    const accounts = Mo(entries);
+    const pools = Tc(accounts, now);
     for (const { serverConfig } of entries.values()) {
       for (const src of serverConfig.usageLimitSources ?? [])
         for (const account of src.quotaAccounts ?? []) {
@@ -65,6 +66,6 @@ function useSidebarData() {
           .filter((r) => Number.isFinite(r.value)),
       }))
       .filter((g) => g.rows.length);
-    return { groups, used, now, Icon };
+    return { groups, pools, accounts, used, now, Icon };
   }, [configs, used, now, Icon]);
 }

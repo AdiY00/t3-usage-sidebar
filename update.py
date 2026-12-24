@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -13,6 +14,11 @@ home = Path.home()
 live = home / ".t3/frontends/sidebar-usage"
 node = os.environ.get("T3_SIDEBAR_NODE") or shutil.which("node") or "node"
 ident = r"[$\w]+"
+view = os.environ.get("T3_SIDEBAR_VIEW", "view.js")
+sources = ["update.py", "source.js", view]
+helpers = ["Mo", "Tc", "Es", "eu", "As", "Ir"]
+# The native view also borrows T3's tooltip and router link.
+native = ["Link", "TipTrigger", "TipPopup", "Tip"] if view == "native.js" else []
 
 
 def one(pattern, text):
@@ -58,6 +64,14 @@ def chat(s):
         s,
     )
     mapping.update(zip(["eu", "As", "Ir"], read.groups()))
+    if native:
+        row = one(
+            r"\.jsx\)\((@),\{to:`/usage`,onClick:@,\.\.\.@\}\).{0,2600}?\.jsxs\)\((@),\{render:@,children:\[@,@,@\]\}\).{0,500}?\.jsx\)\((@),\{side:`left`,sideOffset:16,.{0,250}?\.jsxs\)\((@),\{children:\[@,@\]\}\)".replace(
+                "@", ident
+            ),
+            s,
+        )
+        mapping.update(zip(native, row.groups()))
 
     def binding(key):
         m = one(r"([\w$]+) as " + re.escape(mapping[key]) + r"[,}]", s[: a.start()])
@@ -65,7 +79,7 @@ def chat(s):
 
     icon, path = binding("r2")
     imports = []
-    for key in ["Mo", "Tc", "Es", "eu", "As", "Ir"]:
+    for key in helpers + native:
         symbol, module = binding(key)
         imports.append(f'import {{{symbol} as sidebar{key}}} from "{module}";')
     return icon, path, imports
@@ -93,14 +107,15 @@ def main(s, bindings):
         set(re.findall(r"(" + ident + r")\.useSyncExternalStore", s)),
         key=lambda k: s.count(k + ".useSyncExternalStore"),
     )
-    extra = remap("view.js", {"Q": anchor[1], "Z": react})
+    borrowed = {k: "sidebar" + k for k in helpers + native}
+    extra = remap(view, {"Q": anchor[1], "Z": react, **(borrowed if native else {})})
     source = remap(
         "source.js",
         {
             "Z": react,
             "SIDEREG": reg[1],
             "SIDEATOM": reg[2],
-            **{k: "sidebar" + k for k in ["Mo", "Tc", "Es", "eu", "As", "Ir"]},
+            **borrowed,
         },
     )
     extra = (
@@ -196,17 +211,28 @@ def running_archive():
             continue
 
 
-def extract(f, base, tree, target):
+def mac_archive():
+    apps = [os.environ["T3_APP"]] if "T3_APP" in os.environ else []
+    found = [Path(p) for p in apps] or sorted(Path("/Applications").glob("T3 Code*.app"))
+    if len(found) != 1:
+        raise SystemExit(f"Set T3_APP to your T3 Code app ({len(found)} found)")
+    return found[0] / "Contents/Resources/app.asar"
+
+
+def extract(f, base, tree, target, unpacked):
     target.mkdir(exist_ok=True)
     for name, item in tree["files"].items():
         if name in ("", ".", "..") or Path(name).name != name:
             raise ValueError("Invalid archive path")
         path = target / name
         if "files" in item:
-            extract(f, base, item, path)
+            extract(f, base, item, path, unpacked / name)
             continue
-        f.seek(base + int(item["offset"]))
-        data = f.read(item["size"])
+        if item.get("unpacked"):
+            data = (unpacked / name).read_bytes()
+        else:
+            f.seek(base + int(item["offset"]))
+            data = f.read(item["size"])
         if (
             len(data) != item["size"]
             or hashlib.sha256(data).hexdigest() != item["integrity"]["hash"]
@@ -215,21 +241,22 @@ def extract(f, base, tree, target):
         path.write_bytes(data)
 
 
-def linux():
+def desktop(archive):
     import json
     import struct
 
-    archive = running_archive()
     if not archive:
         print("Waiting for T3 desktop")
         return
     with archive.open("rb") as f:
         _, size, _, length = struct.unpack("<4I", f.read(16))
         tree = json.loads(f.read(length))
+        unpacked = Path(str(archive) + ".unpacked")
         for key in ["apps", "server", "dist", "client"]:
             tree = tree["files"][key]
+            unpacked /= key
         digest = hashlib.sha256(json.dumps(tree, sort_keys=True).encode())
-        for name in ["update.py", "view.js", "source.js"]:
+        for name in sources:
             digest.update((here / name).read_bytes())
         version = digest.hexdigest()
         marker = live / ".sidebar-version"
@@ -241,7 +268,7 @@ def linux():
         live.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=live.parent) as tmp:
             src = Path(tmp)
-            extract(f, 8 + size, tree, src)
+            extract(f, 8 + size, tree, src, unpacked)
             publish(src, live, version)
 
 
@@ -260,7 +287,7 @@ def wsl():
         print("Waiting for T3 to install its matching WSL runtime")
         return
     digest = hashlib.sha256()
-    for name in ["update.py", "view.js", "source.js"]:
+    for name in sources:
         digest.update((here / name).read_bytes())
     publish(runtime / "client", dest, sha + "-" + digest.hexdigest()[:12])
 
@@ -269,4 +296,4 @@ if __name__ == "__main__":
     if "microsoft" in os.uname().release.lower() or os.getenv("T3_WINDOWS_HOME"):
         wsl()
     else:
-        linux()
+        desktop(mac_archive() if sys.platform == "darwin" else running_archive())
