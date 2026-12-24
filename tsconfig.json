@@ -1,19 +1,6 @@
 {
-  "compilerOptions": {
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noUnusedLocals": true,
-    "verbatimModuleSyntax": true,
-    "erasableSyntaxOnly": true,
-    "allowImportingTsExtensions": true,
-    "skipLibCheck": true,
-    "noEmit": true,
-    "target": "es2024",
-    "lib": ["es2024", "dom", "dom.iterable"],
-    "module": "nodenext",
-    "jsx": "react-jsx",
-    "types": ["node"]
-  },
-  "include": ["src", "test", "tsdown.config.ts"]
+  "extends": ["coding-kit/tsconfig/base.json", "coding-kit/tsconfig/node.json", "./tsconfig.effect.json"],
+  "compilerOptions": { "resolveJsonModule": true },
+  "include": ["src/**/*.ts", "test/**/*.ts", "*.config.ts"],
+  "exclude": ["src/sidebar"]
 }

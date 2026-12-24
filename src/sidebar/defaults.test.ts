@@ -1,9 +1,7 @@
-import assert from "node:assert/strict";
-import test from "node:test";
-
 import type { ComposerDrafts, Model, ProjectSettings, Provider, ServerConfig, SettingsUpdate } from "virtual:t3";
+import { expect, test } from "vitest";
 
-import { defaultsOf, type Choice } from "../src/sidebar/defaults.ts";
+import { defaultsOf, type Choice } from "./defaults.ts";
 
 const model = (slug: string, efforts: string[], isDefault = false): Model => ({
   slug,
@@ -68,7 +66,7 @@ function setup({
 
 const ids = (choices: Choice[] = []) => choices.map(({ id }) => id);
 const on = (choices: Choice[] = []) => ids(choices.filter((choice) => choice.on));
-const click = (choices: Choice[] = [], id: string) => choices.find((choice) => choice.id === id)?.pick();
+const click = (choices: Choice[] | undefined, id: string) => choices?.find((choice) => choice.id === id)?.pick();
 
 test("an effort reaches every enabled account and every model that has it", () => {
   const { read, saved, remembered } = setup({
@@ -81,15 +79,15 @@ test("an effort reaches every enabled account and every model that has it", () =
       },
     },
   });
-  assert.deepEqual(on(read("claude")?.efforts), []);
+  expect(on(read("claude")?.efforts)).toStrictEqual([]);
   click(read("claude")?.efforts, "xhigh");
   const xhigh = { id: "effort", value: "xhigh" };
-  assert.deepEqual(remembered(), {
+  expect(remembered()).toStrictEqual({
     a: { big: [{ id: "fast", value: true }, xhigh], old: [xhigh] },
     b: { big: [xhigh], old: [xhigh] },
   });
-  assert.deepEqual(on(read("claude")?.efforts), ["xhigh"]);
-  assert.deepEqual(saved, []);
+  expect(on(read("claude")?.efforts)).toStrictEqual(["xhigh"]);
+  expect(saved).toStrictEqual([]);
 });
 
 test("T3's default follows, with the projects that shared it", () => {
@@ -109,19 +107,19 @@ test("T3's default follows, with the projects that shared it", () => {
     environmentId: "server",
     input: { patch: { defaultModelSelection, projectSettingsOverrides: { same: { defaultModelSelection } } } },
   });
-  assert.deepEqual(saved, [update(selection("a", "big", "xhigh")), update(selection("a", "small", "high"))]);
+  expect(saved).toStrictEqual([update(selection("a", "big", "xhigh")), update(selection("a", "small", "high"))]);
 });
 
 test("models show only for the provider behind the default account, without hidden ones", () => {
   const { read } = setup({ settings: { defaultModelSelection: selection("a", "big", "high") } });
-  assert.deepEqual(ids(read("claude")?.models), ["big", "small"]);
-  assert.deepEqual(on(read("claude")?.models), ["big"]);
-  assert.deepEqual(ids(read("codex")?.models), []);
-  assert.equal(read("claude")?.count, 2);
+  expect(ids(read("claude")?.models)).toStrictEqual(["big", "small"]);
+  expect(on(read("claude")?.models)).toStrictEqual(["big"]);
+  expect(ids(read("codex")?.models)).toStrictEqual([]);
+  expect(read("claude")?.count).toBe(2);
 });
 
 test("a keyword that T3 adds to the message is not an effort", () => {
-  assert.deepEqual(ids(setup().read("claude")?.efforts), ["medium", "high", "xhigh"]);
+  expect(ids(setup().read("claude")?.efforts)).toStrictEqual(["medium", "high", "xhigh"]);
 });
 
 test("a provider with every model hidden has no menu", () => {
@@ -132,5 +130,5 @@ test("a provider with every model hidden has no menu", () => {
       providerModelPreferences: { a: { hiddenModels }, b: { hiddenModels } },
     },
   });
-  assert.equal(read("claude"), null);
+  expect(read("claude")).toBe(null);
 });

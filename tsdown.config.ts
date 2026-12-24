@@ -4,7 +4,11 @@ export default defineConfig([
   {
     entry: ["src/cli.ts"],
     target: "node22",
-    deps: { onlyImport: [] },
+    minify: true,
+    // Everything is in the file, so npx downloads one small package and nothing else.
+    deps: { onlyImport: [], onlyBundle: ["effect", "@effect/platform-node", "@effect/platform-node-shared"] },
+    // Effect's license asks for a copy of it next to its code.
+    copy: [{ from: "node_modules/effect/LICENSE", to: "dist", rename: "effect.LICENSE" }],
     publint: { strict: true },
     failOnWarn: true,
   },

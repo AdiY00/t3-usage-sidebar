@@ -50,16 +50,26 @@ Node.js 22 or later, and T3 Code. Built for T3 Code 0.1.17.
 
 This is an unofficial patch. It copies T3’s web client from your computer, adds the sidebar, and writes the result as a [custom frontend](https://t3.codes/docs/custom-frontends). The installed app stays as it is.
 
-T3’s code is minified, so [`src/patch.ts`](src/patch.ts) finds what it needs by the code around it. If a T3 update moves something, the patch stops and your current build stays. The background job (launchd or systemd) checks for a new T3 every five minutes. It never downloads anything.
+T3’s code is minified, so [`src/patch`](src/patch) finds what it needs by the code around it. If a T3 update moves something, the patch stops and your current build stays. The background job (launchd or systemd) checks for a new T3 every five minutes. It never downloads anything.
 
 The sidebar reads only what T3 already shows and sends nothing anywhere.
 
 ## Develop
 
+With Node.js 26 and [pnpm](https://pnpm.io/installation):
+
 ```sh
-npm install
-npm test
+pnpm install
+pnpm verify
 node dist/cli.mjs
 ```
 
-The sidebar in [`src/sidebar`](src/sidebar) is ordinary React. T3 provides `react` and `virtual:t3` when it runs.
+| Part | What it is |
+| --- | --- |
+| [`src/sidebar`](src/sidebar) | What you see in T3: ordinary React. T3 provides `react` and `virtual:t3` when it runs. |
+| [`src/patch`](src/patch) | Finds the right places in T3’s code. Look here first when a T3 update breaks something. |
+| [`src/publish.ts`](src/publish.ts) | Writes the patched copy, and keeps the build before it. |
+| [`src/job`](src/job) | The background job, for launchd and systemd. |
+| [`src/t3.ts`](src/t3.ts) | Finds T3 on macOS, Linux and Windows. |
+
+The installer uses [Effect](https://effect.website), and [coding-kit](https://github.com/WolfieLeader/coding-kit) sets up the checks that `pnpm verify` runs.
