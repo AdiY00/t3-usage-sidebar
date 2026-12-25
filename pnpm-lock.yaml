@@ -204,8 +204,8 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.4)
       coding-kit:
-        specifier: 0.4.0
-        version: 0.4.0(effect@4.2.2)(eslint-plugin-regexp@3.3.3(eslint@10.17.0(jiti@2.7.0)))(knip@6.58.0)(oxc-parser@0.162.0)(oxc-resolver@11.25.0)(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(stylelint-plugin-use-baseline@1.5.0(stylelint@18.3.0))(stylelint@18.3.0)(tsrs@7.1.0)(zod@4.6.7)
+        specifier: 0.4.1
+        version: 0.4.1(effect@4.2.2)(eslint-plugin-regexp@3.3.3(eslint@10.17.0(jiti@2.7.0)))(knip@6.58.0)(oxc-parser@0.162.0)(oxc-resolver@11.25.0)(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(stylelint-plugin-use-baseline@1.5.0(stylelint@18.3.0))(stylelint@18.3.0)(tsrs@7.1.0)(zod@4.6.7)
       effect:
         specifier: 4.2.2
         version: 4.2.2
@@ -1370,8 +1370,8 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
-  coding-kit@0.4.0:
-    resolution: {integrity: sha512-OVrtn9koiRfqQoK6710AmDIdj3Nl1dUECZPpdoGSSXVZGXE4sDdxw4VFy2Qq05c3H2MethmURmz+isOYwGjPJg==}
+  coding-kit@0.4.1:
+    resolution: {integrity: sha512-sb1Mvn2uGivoouxcNwAgwBEQUtIIZyBjHb7sP4kqwDkLo8XC8h0WQMZ6l2EoTWxkwqZrMLJMzjRKoUJQ0YiHHw==}
     engines: {node: '>=26.0.0'}
     hasBin: true
     peerDependencies:
@@ -2911,7 +2911,7 @@ snapshots:
 
   chai@6.3.0: {}
 
-  coding-kit@0.4.0(effect@4.2.2)(eslint-plugin-regexp@3.3.3(eslint@10.17.0(jiti@2.7.0)))(knip@6.58.0)(oxc-parser@0.162.0)(oxc-resolver@11.25.0)(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(stylelint-plugin-use-baseline@1.5.0(stylelint@18.3.0))(stylelint@18.3.0)(tsrs@7.1.0)(zod@4.6.7):
+  coding-kit@0.4.1(effect@4.2.2)(eslint-plugin-regexp@3.3.3(eslint@10.17.0(jiti@2.7.0)))(knip@6.58.0)(oxc-parser@0.162.0)(oxc-resolver@11.25.0)(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(stylelint-plugin-use-baseline@1.5.0(stylelint@18.3.0))(stylelint@18.3.0)(tsrs@7.1.0)(zod@4.6.7):
     optionalDependencies:
       effect: 4.2.2
       eslint-plugin-regexp: 3.3.3(eslint@10.17.0(jiti@2.7.0))

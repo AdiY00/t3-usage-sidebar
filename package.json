@@ -41,7 +41,7 @@
     "@types/node": "22.20.8",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "coding-kit": "0.4.0",
+    "coding-kit": "0.4.1",
     "effect": "4.2.2",
     "eslint-plugin-regexp": "3.3.3",
     "knip": "6.58.0",

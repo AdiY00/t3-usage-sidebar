@@ -16,4 +16,4 @@ permissions:
     skills: false
 # The maintainers' own release, read before it was used. Delete this on 2026-12-26, when it is a day old.
 minimumReleaseAgeExclude:
-  - "coding-kit@0.4.0"
+  - "coding-kit@0.4.1"
