@@ -105,6 +105,8 @@ node dist/cli.mjs
 
 The installer uses [Effect](https://effect.website), and [coding-kit](https://github.com/WolfieLeader/coding-kit) sets up the checks.
 
+**To release:** in a pull request, set the version in `package.json` and add `## <version>` to `CHANGELOG.md`. After the merge, push the tag `v<version>`. GitHub Actions then publishes it to npm and writes the GitHub Release.
+
 ## Contributions 🤝
 
 - Open an [issue](https://github.com/AdiY00/t3-usage-sidebar/issues) or feature request
