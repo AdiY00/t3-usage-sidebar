@@ -101,17 +101,86 @@ function CompactSidebarUsage() {
           : null,
       ],
     );
+  // The browser's own popover: it closes on Escape or a click outside.
+  const menu = (id, icon, name, color, { count, models, efforts }) => {
+    const plain = color === "currentColor";
+    const choices = (label, columns, options) =>
+      options.length > 0 &&
+      h("div", { marginTop: 12 }, [
+        h("div", { ...muted, fontSize: 11, marginBottom: 6 }, label),
+        h(
+          "div",
+          {
+            display: "grid",
+            gap: 5,
+            gridTemplateColumns: `repeat(${columns},minmax(0,1fr))`,
+          },
+          options.map(({ label, on, pick }) =>
+            h(
+              "button",
+              {
+                ...truncate,
+                padding: "6px 4px",
+                borderRadius: 7,
+                cursor: "pointer",
+                fontWeight: on ? 650 : 500,
+                background: on
+                  ? plain
+                    ? "var(--foreground)"
+                    : color
+                  : "color-mix(in srgb,currentColor 8%,transparent)",
+                ...(on ? { color: plain ? "var(--background)" : "#111" } : {}),
+              },
+              label,
+              { type: "button", onClick: pick, "aria-pressed": on, title: label },
+            ),
+          ),
+        ),
+      ]);
+    return h(
+      "div",
+      {
+        inset: "auto",
+        margin: 0,
+        left: "calc(anchor(right) + 20px)",
+        top: "anchor(top)",
+        positionAnchor: "--" + id,
+        positionTryFallbacks: "flip-block",
+        width: 280,
+        maxHeight: "min(480px, 90vh)",
+        overflowY: "auto",
+        scrollbarWidth: "thin",
+        padding: 14,
+        borderRadius: 12,
+        fontSize: 12,
+        color: "var(--popover-foreground)",
+        background: "var(--popover)",
+        border: "1px solid var(--border)",
+        boxShadow: "0 12px 32px rgb(0 0 0 / .28)",
+      },
+      [
+        h("div", { display: "flex", alignItems: "center", gap: 7 }, [
+          icon,
+          h("strong", { flex: 1, fontSize: 13, fontWeight: 650 }, name),
+          count > 1 && h("span", { ...muted, fontSize: 11 }, `all ${count} accounts`),
+        ]),
+        choices("Model", 2, models),
+        choices("Effort", 3, efforts),
+      ],
+      { id, popover: "auto", "aria-label": name + " defaults" },
+    );
+  };
   return h(
     "div",
     {
       margin: "0 4px",
-      maxHeight: "min(34vh,340px)",
+      maxHeight: "min(42vh,340px)",
       overflowY: "auto",
       scrollbarWidth: "thin",
       fontVariantNumeric: "tabular-nums",
       lineHeight: "1.2",
     },
-    groups.map(({ name, driver, accounts }) => {
+    groups.map(({ name, driver, accounts, defaults }) => {
       const color = /gemini|antigravity/i.test(driver)
         ? "#8778c3"
         : /claude/i.test(driver)
@@ -123,24 +192,43 @@ function CompactSidebarUsage() {
       const fill = color === "currentColor" ? 30 : 40;
       const line = h("span", { flex: 1, height: 1, background: mix(16) });
       const heading = { display: "flex", alignItems: "center", gap: 6 };
-      const title = [
+      const icon =
         Icon &&
-          Q.jsx(Icon, {
-            driverKind: driver,
-            displayName: name,
-            iconClassName: "size-3.5",
-          }),
-        h("span", truncate, name),
-        line,
-      ];
+        Q.jsx(Icon, {
+          driverKind: driver,
+          displayName: name,
+          iconClassName: "size-3.5",
+        });
+      const id = "sidebar-defaults-" + driver;
+      const title = defaults
+        ? [
+            h(
+              "button",
+              { ...heading, minWidth: 0, margin: -3, padding: 3, cursor: "pointer" },
+              [
+                icon,
+                h("span", truncate, name),
+                h("span", { ...muted, fontSize: 9, marginLeft: -3 }, "▾"),
+              ],
+              {
+                type: "button",
+                popoverTarget: id,
+                className:
+                  "rounded-lg outline-none hover:bg-black/[0.035] dark:hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-ring",
+              },
+            ),
+            line,
+            menu(id, icon, name, color, defaults),
+          ]
+        : [icon, h("span", truncate, name), line];
       const titleStyle = { fontSize: 12, fontWeight: 600, marginBottom: 5 };
       if (accounts.length === 1) {
         const [{ limits, lines }] = accounts;
         return h("section", { padding: "4px 3px" }, [
           h(
             "div",
-            { ...heading, ...titleStyle },
-            [...title, h("span", muted, mode)],
+            { ...heading, ...titleStyle, anchorName: "--" + id },
+            title,
             hint(name, limits),
           ),
           ...lines
@@ -154,7 +242,7 @@ function CompactSidebarUsage() {
                 [
                   text(limit.label),
                   number(limit),
-                  bar(limit, mix, fill, { marginRight: time ? 54 : 0 }),
+                  bar(limit, mix, fill, { marginRight: time ? 50 : 0 }),
                   time
                     ? h(
                         "span",
@@ -171,7 +259,7 @@ function CompactSidebarUsage() {
                           lineHeight: "14px",
                           whiteSpace: "nowrap",
                         },
-                        "↻ " + time,
+                        time,
                       )
                     : null,
                 ],
@@ -182,7 +270,7 @@ function CompactSidebarUsage() {
       }
       const pair = { ...heading, gridColumn: "span 2", minWidth: 0 };
       return h("section", { padding: "4px 3px" }, [
-        h("div", { ...grid(2), ...titleStyle }, [
+        h("div", { ...grid(2), ...titleStyle, anchorName: "--" + id }, [
           h("span", pair, title),
           h("span", { ...muted, textAlign: "right" }, "session"),
           h("span", pair, [line, h("span", muted, "weekly")]),
@@ -191,26 +279,39 @@ function CompactSidebarUsage() {
           const own = account.accent ? mixer(account.accent) : mix;
           const ownFill = account.accent ? 60 : fill;
           const who = account.name ?? name;
-          return account.lines.map(({ scope, session, weekly, other }, i) =>
-            h(
+          return account.lines.map(({ scope, session, weekly, other }, i) => {
+            const limits = other ? [other] : [session, weekly];
+            return h(
               "div",
-              grid(2),
+              { ...grid(2), rowGap: 2, marginBottom: 5 },
               [
                 text(i ? scope : who),
-                ...(other
-                  ? [
-                      number(other),
-                      bar(other, own, ownFill, { gridColumn: "span 3" }),
-                    ]
-                  : [session, weekly].flatMap((limit) =>
-                      limit
-                        ? [number(limit), bar(limit, own, ownFill)]
-                        : [h("span", { gridColumn: "span 2" })],
-                    )),
+                ...limits.flatMap((limit) =>
+                  limit
+                    ? [
+                        number(limit),
+                        bar(limit, own, ownFill, other && { gridColumn: "span 3" }),
+                      ]
+                    : [h("span", { gridColumn: "span 2" })],
+                ),
+                h("span"),
+                ...limits.map((limit) => {
+                  const time = limit && timer(limit.reset);
+                  return h(
+                    "span",
+                    {
+                      ...muted,
+                      gridColumn: other ? "span 4" : "span 2",
+                      lineHeight: "11px",
+                      textAlign: "right",
+                    },
+                    time,
+                  );
+                }),
               ],
               hint(who, account.limits),
-            ),
-          );
+            );
+          });
         }),
       ]);
     }),

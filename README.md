@@ -10,6 +10,10 @@ Several accounts of one provider get a row each, in the color you gave them in T
 
 A limit that covers only some models stays in the tooltip until you use it.
 
+Click a provider’s name to set the effort for all its accounts at once. T3 remembers effort per account, so without this an account you haven’t used yet starts on the model’s own default. The provider behind T3’s default account also shows its models: that choice becomes T3’s default for new threads. Projects follow if they had the same default. Existing threads don’t change.
+
+![The Claude menu with a model and an effort for all four accounts](menu.png)
+
 The sidebar follows T3’s **Show usage consumed** setting. It reads the provider data already available to T3 and refreshes the countdowns every 30 seconds.
 
 ## How it works
@@ -70,4 +74,4 @@ The timer tracks your local T3 installation while the user service manager is ru
 
 If a build breaks, choose **Restore bundled frontend** in T3 or select the sibling `sidebar-usage-previous` folder if available. To stop automatic updates, run `systemctl --user disable --now t3-sidebar.timer`.
 
-Run `python3 -m unittest` to test build rotation and protection of unmanaged folders.
+Run `python3 -m unittest` to test build rotation and protection of unmanaged folders, and `node --test` to test how the menu saves its choices.

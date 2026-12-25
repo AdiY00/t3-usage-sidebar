@@ -14,6 +14,7 @@ home = Path.home()
 live = home / ".t3/frontends/sidebar-usage"
 node = os.environ.get("T3_SIDEBAR_NODE") or shutil.which("node") or "node"
 ident = r"[$\w]+"
+borrowed = ["Mo", "Tc", "Es", "eu", "As", "Ir", "Drafts", "useCommand", "serverApi"]
 
 
 def one(pattern, text):
@@ -59,6 +60,13 @@ def chat(s):
         s,
     )
     mapping.update(zip(["eu", "As", "Ir"], read.groups()))
+    mapping["Drafts"] = one(
+        r"(@)\.getState\(\)\.stickyOptionsByModelByProvider".replace("@", ident), s
+    )[1]
+    mapping["useCommand"] = one(
+        r"=(@)\(".replace("@", ident) + re.escape(mapping["gs"]) + r"\.updateSettings,", s
+    )[1]
+    mapping["serverApi"] = mapping["gs"]
 
     def binding(key):
         m = one(r"([\w$]+) as " + re.escape(mapping[key]) + r"[,}]", s[: a.start()])
@@ -66,7 +74,7 @@ def chat(s):
 
     icon, path = binding("r2")
     imports = []
-    for key in ["Mo", "Tc", "Es", "eu", "As", "Ir"]:
+    for key in borrowed:
         symbol, module = binding(key)
         imports.append(f'import {{{symbol} as sidebar{key}}} from "{module}";')
     return icon, path, imports
@@ -101,7 +109,7 @@ def main(s, bindings):
             "Z": react,
             "SIDEREG": reg[1],
             "SIDEATOM": reg[2],
-            **{k: "sidebar" + k for k in ["Mo", "Tc", "Es", "eu", "As", "Ir"]},
+            **{k: "sidebar" + k for k in borrowed},
         },
     )
     extra = (
