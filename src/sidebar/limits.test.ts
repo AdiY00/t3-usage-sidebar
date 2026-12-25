@@ -1,0 +1,74 @@
+import type { UsageWindow } from "virtual:t3";
+import { expect, test } from "vitest";
+
+import { accountsOf, countdown, limitOf, runsOut } from "./limits.ts";
+
+const now = Date.parse("2026-01-01T00:00:00Z");
+const minutes = (count: number) => now + count * 60_000;
+const window = (kind: UsageWindow["kind"], label: string, usedPercent: number, extra = {}): UsageWindow => ({
+  id: label,
+  kind,
+  label,
+  usedPercent,
+  ...extra,
+});
+const rows = (...windows: UsageWindow[]) =>
+  accountsOf(
+    windows.map((window) => ({ account: { key: "a", displayName: "A" }, window })),
+    now,
+  ).flatMap(({ lines }) =>
+    lines.map(({ scope, session, weekly, other }) => [scope, session?.left, weekly?.left, other?.left]),
+  );
+
+test("a limit for some models gets its own row once it is used", () => {
+  const plan = [window("session", "Session", 10), window("weekly", "Weekly", 20)];
+  expect(rows(...plan, window("weekly", "Weekly · Fable", 0))).toStrictEqual([["", 90, 80, undefined]]);
+  expect(rows(...plan, window("weekly", "Weekly · Fable", 5))).toStrictEqual([
+    ["", 90, 80, undefined],
+    ["Fable", undefined, 95, undefined],
+  ]);
+});
+
+test("a limit that is neither a session nor a week stands alone", () => {
+  expect(rows(window("monthly", "Monthly spend", 40))).toStrictEqual([["Monthly spend", undefined, undefined, 60]]);
+});
+
+test("a limit without a number is left out", () => {
+  expect(rows(window("session", "Session", Number.NaN))).toStrictEqual([]);
+});
+
+test("the pace is the share of time left", () => {
+  const limit = (resetsIn: number) =>
+    limitOf(
+      window("session", "5-hour", 50, {
+        resetsAt: new Date(minutes(resetsIn)).toISOString(),
+        windowDurationMins: 300,
+      }),
+      now,
+    );
+  expect(limit(75).pace).toBe(25);
+  expect(limit(400).pace).toBe(100);
+  expect(limit(-10).pace).toBe(0);
+  expect(limitOf(window("session", "5-hour", 50), now).pace).toBe(null);
+});
+
+test("countdowns", () => {
+  expect([0.5, 59, 60, 1439, 1440, 4565].map((count) => countdown(minutes(count), now))).toStrictEqual([
+    "1m",
+    "59m",
+    "1h 0m",
+    "23h 59m",
+    "1d 0h",
+    "3d 4h",
+  ]);
+  expect([minutes(0), minutes(-5), Number.NaN].map((time) => countdown(time, now))).toStrictEqual(["", "", ""]);
+});
+
+test("a limit runs out early only if it is used faster than time passes", () => {
+  // Half the time is over and 80% is used, so the last 20% takes a quarter of the time so far.
+  const limit = { label: "Session", left: 20, pace: 50, reset: minutes(120) };
+  expect(runsOut(limit, now)).toBe("30m");
+  expect(runsOut({ ...limit, left: 46 }, now)).toBe("");
+  expect(runsOut({ ...limit, pace: null }, now)).toBe("");
+  expect(runsOut({ ...limit, reset: Number.NaN }, now)).toBe("");
+});

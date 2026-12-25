@@ -1,0 +1,5 @@
+{
+  "extends": ["coding-kit/tsconfig/base.json", "coding-kit/tsconfig/browser.json", "coding-kit/tsconfig/react.json"],
+  "compilerOptions": { "types": [] },
+  "include": ["."]
+}

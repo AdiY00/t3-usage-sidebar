@@ -1,77 +1,121 @@
-# T3 Usage Sidebar
+<div align="center">
+<img src="https://raw.githubusercontent.com/AdiY00/t3-usage-sidebar/main/assets/t3-usage-sidebar-banner.svg" align="center" alt="banner" />
 
-See your provider limits above the original **Usage** button in T3 Code. Each row shows a percentage, a pace marker, and the time until reset. Hover a row for the details. If you are using a limit faster than it resets, the tooltip also says when it runs out.
+<h1 align="center">t3-usage-sidebar</h1>
 
-![T3 sidebar showing Codex, Claude, OpenCode and Antigravity usage with reset countdowns](screenshot.png)
+<p align="center">
+  See how much is left of every provider limit,<br/>
+  right in the T3 Code sidebar.
+</p>
 
-Several accounts of one provider get a row each, in the color you gave them in T3.
+<a href="https://opensource.org/licenses/MIT" rel="nofollow"><img src="https://img.shields.io/github/license/AdiY00/t3-usage-sidebar?color=DC343B" alt="License"></a>
+<a href="https://www.npmjs.com/package/t3-usage-sidebar" rel="nofollow"><img src="https://img.shields.io/npm/v/t3-usage-sidebar?color=0078D4" alt="npm version"></a>
+<a href="https://www.npmjs.com/package/t3-usage-sidebar" rel="nofollow"><img src="https://img.shields.io/npm/dt/t3-usage-sidebar.svg?color=03C03C" alt="npm downloads"></a>
+<a href="https://github.com/AdiY00/t3-usage-sidebar" rel="nofollow"><img src="https://img.shields.io/github/stars/AdiY00/t3-usage-sidebar" alt="stars"></a>
 
-![Four Claude accounts, each with its own session and weekly bar](accounts.png)
+</div>
 
-A limit that covers only some models stays in the tooltip until you use it.
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AdiY00/t3-usage-sidebar/main/screenshot.png" width="400" alt="Codex, Claude, OpenCode and Antigravity with their limits and reset countdowns" />
+</p>
 
-Click a provider’s name to set the effort for all its accounts at once. T3 remembers effort per account, so without this an account you haven’t used yet starts on the model’s own default. The provider behind T3’s default account also shows its models: that choice becomes T3’s default for new threads. Projects follow if they had the same default. Existing threads don’t change.
+## Highlights ✨
 
-![The Claude menu with a model and an effort for all four accounts](menu.png)
+- **Every limit in one place** — Codex, Claude, OpenCode and Antigravity, with the time until each reset
+- **Shows if you go too fast** — a line on each bar marks an even pace
+- **Several accounts** — one row each, in the color you gave it in T3
+- **One menu per provider** — set the effort and the model for all its accounts at once
+- **Rebuilds itself** after each T3 update
+- **Private** — it reads only what T3 already shows, and sends nothing anywhere
 
-The sidebar follows T3’s **Show usage consumed** setting. It reads the provider data already available to T3 and refreshes the countdowns every 30 seconds.
+## Installation 📦
 
-## How it works
+Requires Node.js 22 or later, and T3 Code. Built for T3 Code 0.1.17.
 
-This unofficial patch builds a [custom desktop frontend](https://t3.codes/docs/custom-frontends) from your local T3 installation. It leaves the installed app intact. A systemd user timer (launchd on macOS) checks for changes every five minutes and keeps one previous build.
-
-Developed against T3 Code 0.1.17. The patch depends on internal JavaScript names and patterns that can change between releases. If matching or syntax checks fail, the current build stays in place. A successful build can still have runtime issues. Review the code before trusting a custom frontend.
-
-## Install on macOS
-
-You need Python 3 (`xcode-select --install`). T3 itself does the syntax check, so Node.js is not required.
-
-```sh
-./install-macos.sh
+```bash
+npx t3-usage-sidebar
 ```
 
-The script adds a launchd agent that rebuilds the frontend within five minutes of a T3 update. Its log is `~/.local/share/t3-sidebar/update.log`. If you have more than one T3 app, set `T3_APP=/path/to/T3.app` first. Then select `~/.t3/frontends/sidebar-usage` as described below. To stop updates, run `launchctl bootout gui/$(id -u)/t3-sidebar` and delete `~/Library/LaunchAgents/t3-sidebar.plist`.
-
-## Install on Linux or Windows
-
-Use Linux or WSL with systemd user services, Python 3, and Node.js. Run these commands from the repository root. This installs the updater under your user account and replaces any earlier copy of these scripts and units.
-
-```sh
-mkdir -p ~/.local/share/t3-sidebar ~/.config/systemd/user
-cp update.py source.js view.js ~/.local/share/t3-sidebar/
-cp t3-sidebar.service t3-sidebar.timer ~/.config/systemd/user/
-printf 'T3_SIDEBAR_NODE="%s"\n' "$(command -v node)" > ~/.config/t3-sidebar.env
-```
-
-**Linux AppImage** — Launch T3 from `~/.local/share/t3code/T3-Code.AppImage`. For another location, add `T3_APPIMAGE=/absolute/path/to/T3-Code.AppImage` to `~/.config/t3-sidebar.env`. The updater reads the mounted AppImage while the desktop is running.
-
-**Windows with WSL** — Open a WSL environment in T3 so it installs the matching runtime. Add your Windows profile directory to the configuration, replacing `YOUR_NAME` below. The updater expects the standard per-user installation under `AppData/Local/Programs/t3code`.
-
-```sh
-echo 'T3_WINDOWS_HOME="/mnt/c/Users/YOUR_NAME"' >> ~/.config/t3-sidebar.env
-```
-
-**Both platforms** — Build the frontend and enable updates.
-
-```sh
-systemctl --user daemon-reload
-systemctl --user start t3-sidebar.service
-systemctl --user enable --now t3-sidebar.timer
-journalctl --user -u t3-sidebar.service -n 10 --no-pager
-```
-
-After the first successful build, open **View → Use Custom Frontend…** in T3 Code. Select the folder for your platform and choose **Trust and Use**.
-
-| Platform | Folder |
+| System | Before you run the command |
 | --- | --- |
-| macOS | `~/.t3/frontends/sidebar-usage` |
-| Linux | `~/.t3/frontends/sidebar-usage` |
-| Windows | `C:\Users\YOUR_NAME\.t3\frontends\sidebar-usage` |
+| macOS | Nothing. With more than one T3 app, set `T3_APP=/path/to/T3.app`. |
+| Linux | Open T3. An AppImage has files only while it is open. |
+| Windows | Open a WSL project in T3. Run the command in WSL with systemd, with `T3_WINDOWS_HOME=/mnt/c/Users/YOU` in front. |
 
-## Updates and recovery
+## Quick Start 🚀
 
-The timer tracks your local T3 installation while the user service manager is running. It does not download code from GitHub. To update this patch, pull the repository, copy the scripts and units again, reload systemd, and restart the service.
+1. In T3, choose **View → Use Custom Frontend…**
+2. Select the folder that the command printed.
+3. Choose **Trust and Use**.
 
-If a build breaks, choose **Restore bundled frontend** in T3 or select the sibling `sidebar-usage-previous` folder if available. To stop automatic updates, run `systemctl --user disable --now t3-sidebar.timer`.
+That is all: it rebuilds itself after each T3 update.
 
-Run `python3 -m unittest` to test build rotation and protection of unmanaged folders, and `node --test` to test how the menu saves its choices.
+## Reading the Sidebar 📖
+
+- **Bar:** how much is left. It follows T3's **Show usage consumed** setting.
+- **Line on the bar:** an even pace. If the bar ends before the line, you are using it too fast.
+- **Time:** when the limit resets.
+- **Hover a row:** all of its limits, and when it runs out if you keep this pace. A limit for only some models stays here until you use it.
+
+### Several accounts
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AdiY00/t3-usage-sidebar/main/accounts.png" width="400" alt="Four Claude accounts, each with its own session and weekly bar" />
+</p>
+
+### The effort and model for every account
+
+Click a provider's name. T3 remembers the effort per account, so without this an account you haven't used yet starts on the model's own default.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AdiY00/t3-usage-sidebar/main/menu.png" width="700" alt="The Claude menu with a model and an effort for all four accounts" />
+</p>
+
+The provider behind T3's default account also shows its models. That choice becomes T3's default for new threads, also in projects that had the same default. Existing threads don't change.
+
+## If Something Is Wrong 🩹
+
+- **The sidebar is broken:** choose **Restore Bundled Frontend** in T3, or select the build before it, `~/.t3/frontends/sidebar-usage-previous`.
+- **Something is off after a T3 update:** run `npx t3-usage-sidebar@latest`.
+- **See what the background job did:** `~/.local/share/t3-sidebar/update.log` on macOS, `journalctl --user -u t3-sidebar` on Linux.
+- **Remove it:** `npx t3-usage-sidebar uninstall`, then **Restore Bundled Frontend** in T3.
+
+## How It Works 🔧
+
+This is an unofficial patch. It copies T3's web client from your computer, adds the sidebar, and writes the result as a [custom frontend](https://t3.codes/docs/custom-frontends). The installed app stays as it is.
+
+If a T3 update moves something that the patch needs, the patch stops and your current build stays. The background job (launchd or systemd) checks for a new T3 every five minutes. It never downloads anything.
+
+## Development 🛠️
+
+Requires Node.js 26 and [pnpm](https://pnpm.io/installation).
+
+```bash
+pnpm install
+pnpm verify
+node dist/cli.mjs
+```
+
+| Part | What it is |
+| --- | --- |
+| [`src/sidebar`](https://github.com/AdiY00/t3-usage-sidebar/tree/main/src/sidebar) | What you see in T3: ordinary React |
+| [`src/patch`](https://github.com/AdiY00/t3-usage-sidebar/tree/main/src/patch) | Finds the right places in T3's code. Look here first when a T3 update breaks something |
+| [`src/publish.ts`](https://github.com/AdiY00/t3-usage-sidebar/blob/main/src/publish.ts) | Writes the patched copy, and keeps the build before it |
+| [`src/job`](https://github.com/AdiY00/t3-usage-sidebar/tree/main/src/job) | The background job, for launchd and systemd |
+
+The installer uses [Effect](https://effect.website), and [coding-kit](https://github.com/WolfieLeader/coding-kit) sets up the checks.
+
+## Contributions 🤝
+
+- Open an [issue](https://github.com/AdiY00/t3-usage-sidebar/issues) or feature request
+- Submit a PR to improve the package
+- Star the repo if you find it useful
+
+<div align="center">
+<br/>
+
+Crafted carefully by [AdiY00](https://github.com/AdiY00) and [WolfieLeader](https://github.com/WolfieLeader)
+
+This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
+
+</div>

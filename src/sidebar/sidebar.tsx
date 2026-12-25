@@ -1,0 +1,153 @@
+import { Fragment, type CSSProperties } from "react";
+import { ProviderInstanceIcon } from "virtual:t3";
+
+import { countdown, runsOut, type Account, type Limit, type Line } from "./limits.ts";
+import { Menu, MenuButton } from "./menu.tsx";
+import { useUsage, type Provider } from "./use-usage.ts";
+
+/** How to show a limit. T3's "Show usage consumed" setting decides `showUsed`. */
+interface View {
+  showUsed: boolean;
+  now: number;
+}
+
+const percent = (left: number, { showUsed }: View) => `${showUsed ? 100 - left : left}%`;
+
+function describe(limit: Limit, view: View) {
+  const reset = countdown(limit.reset, view.now);
+  const end = runsOut(limit, view.now);
+  return [
+    limit.label,
+    `${percent(limit.left, view)} ${view.showUsed ? "used" : "left"}`,
+    reset && `resets in ${reset}`,
+    end && `runs out in ${end}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** The tooltip of a row. Screen readers get the same text. */
+function hint(name: string, limits: Limit[], view: View) {
+  const title = [name, ...limits.map((limit) => describe(limit, view))].join("\n");
+  return { title, "aria-label": title };
+}
+
+function Bar({ limit, view }: { limit: Limit; view: View }) {
+  return (
+    <>
+      <strong>{percent(limit.left, view)}</strong>
+      <div className="bar">
+        <div style={{ width: percent(limit.left, view) }} />
+        {limit.pace !== null && <i style={{ "--pace": percent(limit.pace, view) }} />}
+      </div>
+    </>
+  );
+}
+
+function Title({ provider: { driver, name, defaults } }: { provider: Provider }) {
+  const icon = <ProviderInstanceIcon driverKind={driver} displayName={name} iconClassName="size-3.5" />;
+  const id = `t3-usage-${driver}`;
+  return (
+    <>
+      {defaults ? (
+        <MenuButton id={id} icon={icon} name={name} />
+      ) : (
+        <>
+          {icon}
+          <span className="name">{name}</span>
+        </>
+      )}
+      <hr />
+      {defaults && <Menu id={id} icon={icon} name={name} defaults={defaults} />}
+    </>
+  );
+}
+
+/** One account: a row per limit, with the countdown at the end of its bar. */
+function Single({ provider, account, view }: { provider: Provider; account: Account; view: View }) {
+  const limits = account.lines.flatMap(({ session, weekly, other }) => [session, weekly, other]);
+  return (
+    <>
+      <header className="title" {...hint(provider.name, account.limits, view)}>
+        <Title provider={provider} />
+      </header>
+      {limits.map((limit) => {
+        if (!limit) return null;
+        const reset = countdown(limit.reset, view.now);
+        return (
+          <div key={limit.label} className={reset ? "row timed" : "row"} {...hint(provider.name, [limit], view)}>
+            <span className="name">{limit.label}</span>
+            <Bar limit={limit} view={view} />
+            {reset && <time>{reset}</time>}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+/** Several accounts: a row each, with the session next to the week. */
+function Several({ provider, view }: { provider: Provider; view: View }) {
+  return (
+    <>
+      <header className="row pair title">
+        <span>
+          <Title provider={provider} />
+        </span>
+        <small>session</small>
+        <span>
+          <hr />
+          <small>weekly</small>
+        </span>
+      </header>
+      {provider.accounts.map((account) => {
+        const name = account.name ?? provider.name;
+        const color: CSSProperties = account.color ? { "--color": account.color, "--fill": "60%" } : {};
+        return account.lines.map((line, index) => (
+          <div key={line.scope} style={color} {...hint(name, account.limits, view)} className={rowClass(line)}>
+            <span className="name">{index === 0 ? name : line.scope}</span>
+            <Bars line={line} view={view} />
+          </div>
+        ));
+      })}
+    </>
+  );
+}
+
+const rowClass = ({ other }: Line) => (other ? "row pair wide" : "row pair");
+
+function Bars({ line, view }: { line: Line; view: View }) {
+  const limits = line.other ? { other: line.other } : { session: line.session, weekly: line.weekly };
+  return (
+    <>
+      {Object.entries(limits).map(([kind, limit]) => (
+        <Fragment key={kind}>{limit ? <Bar limit={limit} view={view} /> : <span className="none" />}</Fragment>
+      ))}
+      <span />
+      {Object.entries(limits).map(([kind, limit]) => (
+        <small key={kind}>{limit && countdown(limit.reset, view.now)}</small>
+      ))}
+    </>
+  );
+}
+
+export function Sidebar() {
+  const { providers, ...view } = useUsage();
+  return (
+    <div className="t3-usage">
+      {providers.length === 0 && <p>Usage unavailable</p>}
+      {providers.map((provider) => {
+        const [account, ...others] = provider.accounts;
+        return (
+          <section key={provider.driver} data-driver={provider.driver}>
+            {account && others.length === 0 ? (
+              <Single provider={provider} account={account} view={view} />
+            ) : (
+              <Several provider={provider} view={view} />
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}

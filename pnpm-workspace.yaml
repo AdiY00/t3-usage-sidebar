@@ -1,0 +1,19 @@
+# New releases wait a day, so a hijacked one is usually caught before it gets here.
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+minimumReleaseAgeIgnoreMissingTime: false
+blockExoticSubdeps: true
+strictDepBuilds: true
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 1440
+verifyDepsBeforeRun: error
+savePrefix: ""
+# These packages offer instructions for coding agents. This repository doesn't use them.
+permissions:
+  coding-kit:
+    skills: false
+  tsdown:
+    skills: false
+# The maintainers' own release, read before it was used. Delete this on 2026-12-26, when it is a day old.
+minimumReleaseAgeExclude:
+  - "coding-kit@0.4.1"

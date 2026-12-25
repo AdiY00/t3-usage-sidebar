@@ -1,0 +1,6 @@
+{
+  "extends": ["coding-kit/tsconfig/base.json", "coding-kit/tsconfig/node.json", "coding-kit/tsconfig/effect.json"],
+  "compilerOptions": { "resolveJsonModule": true },
+  "include": ["src/**/*.ts", "test/**/*.ts", "*.config.ts"],
+  "exclude": ["src/sidebar"]
+}
