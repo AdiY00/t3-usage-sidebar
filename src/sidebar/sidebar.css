@@ -230,8 +230,8 @@
   }
 
   [popover] {
-    top: anchor(top);
-    left: calc(anchor(right) + 20px);
+    /* The browser's own `bottom: 0` would pull a menu that opens upwards to the top of the window. */
+    inset: anchor(top) auto auto calc(anchor(right) + 20px);
     width: 280px;
     max-height: min(480px, 90vh);
     margin: 0;

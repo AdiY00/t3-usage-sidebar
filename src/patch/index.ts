@@ -12,10 +12,18 @@ import { sidebarModule } from "./sidebar-module.ts";
 const script = "t3-usage-sidebar.js";
 const styles = "t3-usage-sidebar.css";
 
-/** T3's page, with the sidebar's stylesheet. */
-const page = Effect.fnUntraced(function* (index: string) {
-  const { start } = yield* findPlace(/<\/head>/g, index);
-  return `${index.slice(0, start)}<link rel="stylesheet" href="/assets/${styles}">\n${index.slice(start)}`;
+/**
+ * T3's page, with the sidebar's stylesheet and a new address for each script that changed. T3 loads the page again after
+ * a build, but the browser keeps the scripts it already has, unless their address is new.
+ */
+const page = Effect.fnUntraced(function* (index: string, scripts: string[], version: string) {
+  const address = (file: string) => `/assets/${file}?v=${version.slice(0, 12)}`;
+  const imports = Object.fromEntries(scripts.map((file) => [`/assets/${file}`, address(file)]));
+  const { end: top } = yield* findPlace(/<head>/g, index);
+  const { start: bottom } = yield* findPlace(/<\/head>/g, index);
+  const map = `<script type="importmap">${JSON.stringify({ imports })}</script>`;
+  const link = `<link rel="stylesheet" href="${address(styles)}">\n`;
+  return `${index.slice(0, top)}${map}${index.slice(top, bottom)}${link}${index.slice(bottom)}`;
 });
 
 /** A broken module must never reach T3. */
@@ -24,8 +32,8 @@ const checkSyntax = (code: string) =>
     Effect.catchTag("ProgramFailed", () => new T3Changed({ message: "the patched code can't be parsed" })),
   );
 
-/** The new content of each file that differs from T3's own. `dist` holds the built sidebar. */
-export const patchedFiles = Effect.fn("patchedFiles")(function* (client: string, dist: string) {
+/** The new content of each file that differs from T3's own. `dist` holds the built sidebar, and `version` names the build. */
+export const patchedFiles = Effect.fn("patchedFiles")(function* (client: string, dist: string, version: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const assets = yield* fs.readDirectory(path.join(client, "assets"));
@@ -49,6 +57,6 @@ export const patchedFiles = Effect.fn("patchedFiles")(function* (client: string,
     [`assets/${main.file}`]: newMain,
     [`assets/${script}`]: newSidebar,
     [`assets/${styles}`]: yield* fs.readFileString(path.join(dist, "sidebar.css")),
-    "index.html": yield* page(yield* fs.readFileString(path.join(client, "index.html"))),
+    "index.html": yield* page(yield* fs.readFileString(path.join(client, "index.html")), [main.file, script], version),
   };
 });

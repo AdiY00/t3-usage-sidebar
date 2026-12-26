@@ -38,6 +38,7 @@ declare module "virtual:t3" {
   export interface OptionDescriptor {
     id: string;
     type: string;
+    role?: string;
     options: { id: string; label: string; isDefault?: boolean }[];
     currentValue?: string;
     promptInjectedValues?: string[];

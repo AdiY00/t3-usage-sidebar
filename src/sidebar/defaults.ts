@@ -23,8 +23,22 @@ interface Source {
   save: (update: SettingsUpdate) => unknown;
 }
 
+/** T3's own names for it, which depend on the provider (REASONING_EFFORT_OPTION_IDS in T3's source). */
+const effortIds = [
+  "reasoningEffort",
+  "effort",
+  "reasoning",
+  "variant",
+  "reasoning_effort",
+  "thinking_level",
+  "thought_level",
+  "thinking",
+];
+
 const effortOf = (model: Model) =>
-  model.capabilities?.optionDescriptors?.find(({ id, type }) => type === "select" && /effort$/i.test(id));
+  model.capabilities?.optionDescriptors?.find(
+    ({ id, type, role }) => type === "select" && (role === "reasoning" || effortIds.includes(id)),
+  );
 
 const withOption = (id: string, value: string, options: ModelOption[] = []) => [
   ...options.filter((option) => option.id !== id),
