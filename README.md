@@ -26,6 +26,7 @@
 - **Several accounts** — one row each, in the color you gave it in T3
 - **One menu per provider** — set the effort and the model for all its accounts at once
 - **Rebuilds itself** after each T3 update
+- **One click refreshes everything** — and you see how old the numbers are
 - **Private** — it reads only what T3 already shows, and sends nothing anywhere
 
 ## Installation 📦
@@ -56,6 +57,8 @@ That is all: it rebuilds itself after each T3 update.
 - **Line on the bar:** an even pace. If the bar ends before the line, you are using it too fast.
 - **Time:** when the limit resets.
 - **Hover a row:** all of its limits, and when it runs out if you keep this pace. A limit for only some models stays here until you use it.
+
+- **Updated 4m ago:** the age of the oldest number. Click it to read the limits of all accounts again. If it stays old, one account can't be read: hover its row to see its age.
 
 ### Several accounts
 

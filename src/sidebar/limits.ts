@@ -1,4 +1,4 @@
-import type { LimitAccount, UsageWindow } from "virtual:t3";
+import type { LimitAccount, ProvidersRefresh, ServerConfigs, UsageWindow } from "virtual:t3";
 
 export interface Limit {
   label: string;
@@ -22,6 +22,8 @@ export interface Account {
   key: string;
   name: string | null;
   color: string | undefined;
+  /** When T3 last read its limits. A failed reading doesn't change it. */
+  checked: number;
   limits: Limit[];
   lines: Line[];
 }
@@ -42,7 +44,7 @@ export function limitOf(window: UsageWindow, now: number): Limit {
 
 /** Sorts one provider's limits into rows per account. */
 export function accountsOf(
-  windows: { account: Pick<LimitAccount, "key" | "displayName" | "accentColor">; window: UsageWindow }[],
+  windows: { account: Pick<LimitAccount, "key" | "displayName" | "accentColor" | "limits">; window: UsageWindow }[],
   now: number,
 ): Account[] {
   const accounts = new Map<string, Account>();
@@ -51,7 +53,14 @@ export function accountsOf(
     if (Number.isNaN(limit.left)) continue;
     let found = accounts.get(account.key);
     if (!found) {
-      found = { key: account.key, name: account.displayName, color: account.accentColor, limits: [], lines: [] };
+      found = {
+        key: account.key,
+        name: account.displayName,
+        color: account.accentColor,
+        checked: Date.parse(account.limits.checkedAt),
+        limits: [],
+        lines: [],
+      };
       accounts.set(account.key, found);
     }
     found.limits.push(limit);
@@ -87,6 +96,18 @@ export function countdown(time: number, now: number) {
   if (hours >= 24) return `${Math.floor(hours / 24)}d ${hours % 24}h`;
   return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
 }
+
+/** How long ago T3 read a limit. */
+export const age = (checked: number, now: number) =>
+  now - checked < 60_000 ? "just now" : `${countdown(now, checked)} ago`;
+
+/** Asks every connected T3 server to read the limits of all accounts again. */
+export const readAgain = (configs: ServerConfigs, refreshProviders: (refresh: ProvidersRefresh) => Promise<unknown>) =>
+  Promise.all(
+    [...configs].flatMap(([environmentId, config]) =>
+      config ? [refreshProviders({ environmentId, input: { limitsOnly: true, fresh: true } })] : [],
+    ),
+  );
 
 /** The time until the limit is empty at its average speed so far, or "" if it lasts until the reset. */
 export function runsOut({ left, pace, reset }: Limit, now: number) {
