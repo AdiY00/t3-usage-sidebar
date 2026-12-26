@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties } from "react";
 import { ProviderInstanceIcon } from "virtual:t3";
 
-import { countdown, runsOut, type Account, type Limit, type Line } from "./limits.ts";
+import { age, countdown, runsOut, type Account, type Limit, type Line } from "./limits.ts";
 import { Menu, MenuButton } from "./menu.tsx";
 import { useUsage, type Provider } from "./use-usage.ts";
 
@@ -27,8 +27,8 @@ function describe(limit: Limit, view: View) {
 }
 
 /** The tooltip of a row. Screen readers get the same text. */
-function hint(name: string, limits: Limit[], view: View) {
-  const title = [name, ...limits.map((limit) => describe(limit, view))].join("\n");
+function hint(name: string, { checked }: Account, limits: Limit[], view: View) {
+  const title = [name, ...limits.map((limit) => describe(limit, view)), `updated ${age(checked, view.now)}`].join("\n");
   return { title, "aria-label": title };
 }
 
@@ -68,14 +68,18 @@ function Single({ provider, account, view }: { provider: Provider; account: Acco
   const limits = account.lines.flatMap(({ session, weekly, other }) => [session, weekly, other]);
   return (
     <>
-      <header className="title" {...hint(provider.name, account.limits, view)}>
+      <header className="title" {...hint(provider.name, account, account.limits, view)}>
         <Title provider={provider} />
       </header>
       {limits.map((limit) => {
         if (!limit) return null;
         const reset = countdown(limit.reset, view.now);
         return (
-          <div key={limit.label} className={reset ? "row timed" : "row"} {...hint(provider.name, [limit], view)}>
+          <div
+            key={limit.label}
+            className={reset ? "row timed" : "row"}
+            {...hint(provider.name, account, [limit], view)}
+          >
             <span className="name">{limit.label}</span>
             <Bar limit={limit} view={view} />
             {reset && <time>{reset}</time>}
@@ -104,7 +108,7 @@ function Several({ provider, view }: { provider: Provider; view: View }) {
         const name = account.name ?? provider.name;
         const color: CSSProperties = account.color ? { "--color": account.color, "--fill": "60%" } : {};
         return account.lines.map((line, index) => (
-          <div key={line.scope} style={color} {...hint(name, account.limits, view)} className={rowClass(line)}>
+          <div key={line.scope} style={color} {...hint(name, account, account.limits, view)} className={rowClass(line)}>
             <span className="name">{index === 0 ? name : line.scope}</span>
             <Bars line={line} view={view} />
           </div>
@@ -131,23 +135,46 @@ function Bars({ line, view }: { line: Line; view: View }) {
   );
 }
 
+/** The age of the oldest reading. A click reads the limits of all accounts again. */
+function Refresh({ providers, now, refreshing, refresh }: ReturnType<typeof useUsage>) {
+  const checked = Math.min(...providers.flatMap(({ accounts }) => accounts.map((account) => account.checked)));
+  const text = providers.length === 0 ? "Usage unavailable" : `Updated ${age(checked, now)}`;
+  return (
+    <button
+      type="button"
+      className="refresh"
+      title="Refresh usage"
+      aria-busy={refreshing}
+      onClick={() => void refresh()}
+    >
+      {refreshing ? "Refreshing…" : text}
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5" />
+      </svg>
+    </button>
+  );
+}
+
 export function Sidebar() {
-  const { providers, ...view } = useUsage();
+  const usage = useUsage();
+  const { providers, ...view } = usage;
   return (
     <div className="t3-usage">
-      {providers.length === 0 && <p>Usage unavailable</p>}
-      {providers.map((provider) => {
-        const [account, ...others] = provider.accounts;
-        return (
-          <section key={provider.driver} data-driver={provider.driver}>
-            {account && others.length === 0 ? (
-              <Single provider={provider} account={account} view={view} />
-            ) : (
-              <Several provider={provider} view={view} />
-            )}
-          </section>
-        );
-      })}
+      <div className="providers">
+        {providers.map((provider) => {
+          const [account, ...others] = provider.accounts;
+          return (
+            <section key={provider.driver} data-driver={provider.driver}>
+              {account && others.length === 0 ? (
+                <Single provider={provider} account={account} view={view} />
+              ) : (
+                <Several provider={provider} view={view} />
+              )}
+            </section>
+          );
+        })}
+      </div>
+      <Refresh {...usage} />
     </div>
   );
 }

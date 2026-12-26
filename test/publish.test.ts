@@ -25,10 +25,10 @@ function $f(e){Z.useSyncExternalStore(()=>{},()=>0);return(0,Q.jsx)(\`footer\`,{
 const html=renderToStaticMarkup((0,Q.jsxs)($f,{className:\`@container\`,children:[(0,Q.jsx)(\`a\`,{children:\`Usage\`})]}));
 export const text=html.replaceAll(/<[^>]+>/g," ").split(/\\s+/).filter(Boolean).join(" ");`;
 
-const shared = `const account=(key,displayName)=>({key,driver:"claudeAgent",displayName});
+const shared = `const account=(key,displayName)=>({key,driver:"claudeAgent",displayName,limits:{checkedAt:new Date(Date.now()-[5,184.5][key]*60_000)}});
 const window=(kind,usedPercent)=>({id:kind,kind,label:kind,usedPercent});
 const members=(kind,...used)=>({members:used.map((percent,i)=>({account:account(\`\${i}\`,["Work","Home"][i]),window:window(kind,percent)}))});
-const b={updateSettings:{}},c=(select)=>select({usageLimitsShowUsed:false}),d=()=>null;
+const b={updateSettings:{},refreshProviders:{}},c=(select)=>select({usageLimitsShowUsed:false}),d=()=>null;
 const e=()=>[{driver:"claudeAgent",windows:[members("session",10,20),members("weekly",30,40)]}],f=()=>[account("0"),account("1")];
 const g=(select)=>select({stickyOptionsByModelByProvider:{}}),h=()=>()=>{};
 const i={get:()=>new Map([["server",{providers:[],settings:{}}]]),subscribe:()=>()=>{}},j={};
@@ -61,9 +61,15 @@ layer(NodeServices.layer)("publish", (it) => {
       const { frontend, read, build } = yield* setup;
       expect(yield* build).toBe(true);
       const page: unknown = yield* Effect.promise(() => import(pathToFileURL(join(frontend, "assets/main-1.js")).href));
-      expect(page).toHaveProperty("text", "Claude session weekly Work 90% 70% Home 80% 60% Usage");
-      expect(yield* read("index.html")).toContain(
-        '<link rel="stylesheet" href="/assets/t3-usage-sidebar.css">\n</head>',
+      expect(page).toHaveProperty("text", "Claude session weekly Work 90% 70% Home 80% 60% Updated 3h 5m ago Usage");
+      const version = /css\?v=(\w+)">\n<\/head>/.exec(yield* read("index.html"))?.[1];
+      const address = (file: string): [string, string] => [`/assets/${file}`, `/assets/${file}?v=${version}`];
+      const imports = Object.fromEntries(["main-1.js", "t3-usage-sidebar.js"].map(address));
+      // T3 loads these late, and a module script before an import map doesn't use it.
+      expect(yield* read("index.html")).toBe(
+        `<head><script type="importmap">${JSON.stringify({ imports })}</script>` +
+          '<script type="module" src="/assets/main-1.js"></script>' +
+          `<link rel="stylesheet" href="${address("t3-usage-sidebar.css")[1]}">\n</head>`,
       );
       const fs = yield* FileSystem.FileSystem;
       expect(yield* read("assets/t3-usage-sidebar.css")).toBe(yield* fs.readFileString(join(dist, "sidebar.css")));
@@ -79,6 +85,7 @@ layer(NodeServices.layer)("publish", (it) => {
       yield* write("assets/new-chunk.js", "");
       expect(yield* build).toBe(true);
       expect(yield* read(".sidebar-version")).not.toBe(first);
+      expect(yield* read("index.html")).not.toBe(yield* read("../sidebar-usage-previous/index.html"));
       expect(yield* read("../sidebar-usage-previous/.sidebar-version")).toBe(first);
       yield* write("assets/another-chunk.js", "");
       expect(yield* build).toBe(true);

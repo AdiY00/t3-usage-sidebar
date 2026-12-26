@@ -17,6 +17,7 @@ declare module "virtual:t3" {
     driver: string;
     displayName: string | null;
     accentColor?: string;
+    limits: { checkedAt: string };
   }
 
   export interface LimitPoolWindow {
@@ -37,6 +38,7 @@ declare module "virtual:t3" {
   export interface OptionDescriptor {
     id: string;
     type: string;
+    role?: string;
     options: { id: string; label: string; isDefault?: boolean }[];
     currentValue?: string;
     promptInjectedValues?: string[];
@@ -67,6 +69,7 @@ declare module "virtual:t3" {
       providerModelPreferences?: Record<string, { hiddenModels?: string[] }>;
     };
     usageLimitSources?: {
+      checkedAt: string;
       quotaAccounts?: { providerInstanceId?: string; windows: UsageWindow[] }[];
     }[];
   }
@@ -74,6 +77,12 @@ declare module "virtual:t3" {
   export interface SettingsUpdate {
     environmentId: string;
     input: { patch: Partial<ServerConfig["settings"]> };
+  }
+
+  export interface ProvidersRefresh {
+    environmentId: string;
+    /** `fresh` reads the limits again, also if T3 did so a moment ago. */
+    input: { limitsOnly: true; fresh: true };
   }
 
   /** Every connected T3 server by its id. The config is null while a server is offline. */
@@ -110,8 +119,11 @@ declare module "virtual:t3" {
   interface Command<Input> {
     readonly input?: Input;
   }
-  export const serverEnvironment: { updateSettings: Command<SettingsUpdate> };
-  export function useAtomCommand<Input>(command: Command<Input>, label: string): (input: Input) => unknown;
+  export const serverEnvironment: {
+    updateSettings: Command<SettingsUpdate>;
+    refreshProviders: Command<ProvidersRefresh>;
+  };
+  export function useAtomCommand<Input>(command: Command<Input>, label: string): (input: Input) => Promise<unknown>;
 
   export const ProviderInstanceIcon: ComponentType<{
     driverKind: string;

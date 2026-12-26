@@ -1,19 +1,47 @@
 .t3-usage {
-  max-height: min(42vh, 340px);
   margin: 0 4px;
-  overflow-y: auto;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
-  scrollbar-width: thin;
 
-  > p {
+  > .providers {
+    max-height: min(42vh, 340px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  > .refresh {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
     padding: 2px 4px;
-    font-size: 11px;
-    opacity: 0.65;
+    color: color-mix(in srgb, currentColor 60%, transparent);
+    font-size: 10px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: inherit;
+    }
+
+    svg {
+      width: 11px;
+      height: 11px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2.2;
+    }
+
+    &[aria-busy="true"] svg {
+      animation: 1s linear infinite t3-usage-spin;
+    }
   }
 
   /* --color and --fill draw the bars. --on and --on-text draw a chosen button. */
-  > section {
+  section {
     --color: currentColor;
     --fill: 30%;
     --on: var(--foreground);
@@ -96,7 +124,7 @@
   .row {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(42px, 26%) 32px minmax(0, 1fr);
+    grid-template-columns: minmax(42px, 28%) 32px minmax(0, 1fr);
     gap: 6px;
     align-items: center;
     margin-bottom: 3px;
@@ -131,7 +159,7 @@
   }
 
   .pair {
-    grid-template-columns: minmax(42px, 26%) repeat(2, 32px minmax(0, 1fr));
+    grid-template-columns: minmax(42px, 28%) repeat(2, 32px minmax(0, 1fr));
     row-gap: 2px;
     margin-bottom: 5px;
 
@@ -202,8 +230,8 @@
   }
 
   [popover] {
-    top: anchor(top);
-    left: calc(anchor(right) + 20px);
+    /* The browser's own `bottom: 0` would pull a menu that opens upwards to the top of the window. */
+    inset: anchor(top) auto auto calc(anchor(right) + 20px);
     width: 280px;
     max-height: min(480px, 90vh);
     margin: 0;
@@ -264,5 +292,17 @@
         font-weight: 650;
       }
     }
+  }
+}
+
+@keyframes t3-usage-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t3-usage > .refresh[aria-busy="true"] svg {
+    animation: none;
   }
 }

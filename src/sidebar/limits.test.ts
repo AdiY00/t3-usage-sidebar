@@ -1,7 +1,7 @@
-import type { UsageWindow } from "virtual:t3";
-import { expect, test } from "vitest";
+import type { ServerConfig, UsageWindow } from "virtual:t3";
+import { expect, test, vi } from "vitest";
 
-import { accountsOf, countdown, limitOf, runsOut } from "./limits.ts";
+import { accountsOf, age, countdown, limitOf, readAgain, runsOut } from "./limits.ts";
 
 const now = Date.parse("2026-01-01T00:00:00Z");
 const minutes = (count: number) => now + count * 60_000;
@@ -14,7 +14,7 @@ const window = (kind: UsageWindow["kind"], label: string, usedPercent: number, e
 });
 const rows = (...windows: UsageWindow[]) =>
   accountsOf(
-    windows.map((window) => ({ account: { key: "a", displayName: "A" }, window })),
+    windows.map((window) => ({ account: { key: "a", displayName: "A", limits: { checkedAt: "" } }, window })),
     now,
   ).flatMap(({ lines }) =>
     lines.map(({ scope, session, weekly, other }) => [scope, session?.left, weekly?.left, other?.left]),
@@ -71,4 +71,28 @@ test("a limit runs out early only if it is used faster than time passes", () => 
   expect(runsOut({ ...limit, left: 46 }, now)).toBe("");
   expect(runsOut({ ...limit, pace: null }, now)).toBe("");
   expect(runsOut({ ...limit, reset: Number.NaN }, now)).toBe("");
+});
+
+test("the age of a reading", () => {
+  expect(age(minutes(-0.9), now)).toBe("just now");
+  // The clock of another computer can be ahead.
+  expect(age(minutes(3), now)).toBe("just now");
+  expect(age(minutes(-4), now)).toBe("4m ago");
+  expect(age(minutes(-26 * 60), now)).toBe("1d 2h ago");
+});
+
+test("a refresh asks each connected server for new readings, not for the ones it keeps", async () => {
+  const config: ServerConfig = { providers: [], settings: {} };
+  const configs = new Map([
+    ["here", config],
+    ["offline", null],
+    ["there", config],
+  ]);
+  const refreshProviders = vi.fn<Parameters<typeof readAgain>[1]>().mockResolvedValue(undefined);
+  await readAgain(configs, refreshProviders);
+  const input = { limitsOnly: true, fresh: true };
+  expect(refreshProviders.mock.calls).toStrictEqual([
+    [{ environmentId: "here", input }],
+    [{ environmentId: "there", input }],
+  ]);
 });

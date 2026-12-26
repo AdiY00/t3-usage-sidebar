@@ -1,4 +1,12 @@
-import type { ComposerDrafts, Model, ProjectSettings, Provider, ServerConfig, SettingsUpdate } from "virtual:t3";
+import type {
+  ComposerDrafts,
+  Model,
+  OptionDescriptor,
+  ProjectSettings,
+  Provider,
+  ServerConfig,
+  SettingsUpdate,
+} from "virtual:t3";
 import { expect, test } from "vitest";
 
 import { defaultsOf, type Choice } from "./defaults.ts";
@@ -116,6 +124,26 @@ test("models show only for the provider behind the default account, without hidd
   expect(on(read("claude")?.models)).toStrictEqual(["big"]);
   expect(ids(read("codex")?.models)).toStrictEqual([]);
   expect(read("claude")?.count).toBe(2);
+});
+
+test("each provider has its own name for the effort", () => {
+  const level = (id: string, extra = {}) => ({
+    id,
+    type: "select",
+    options: [{ id: "high", label: "High" }],
+    ...extra,
+  });
+  const efforts = (...optionDescriptors: OptionDescriptor[]) => {
+    const settings = {};
+    const one = { ...provider("a", "other"), models: [{ slug: "m", name: "M", capabilities: { optionDescriptors } }] };
+    const configs = new Map([["server", { providers: [one], settings }]]);
+    return defaultsOf({ driver: "other", configs, remembered: {}, remember: () => {}, save: () => {} })?.efforts ?? [];
+  };
+  for (const id of ["effort", "reasoningEffort", "thought_level", "variant", "thinking"]) {
+    expect(ids(efforts(level("contextWindow"), level(id)))).toStrictEqual(["high"]);
+  }
+  expect(ids(efforts(level("depth", { role: "reasoning" })))).toStrictEqual(["high"]);
+  expect(efforts(level("contextWindow"), level("thinking", { type: "boolean", options: [] }))).toStrictEqual([]);
 });
 
 test("a keyword that T3 adds to the message is not an effort", () => {

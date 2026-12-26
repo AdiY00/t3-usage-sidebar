@@ -12,7 +12,7 @@ import {
 } from "virtual:t3";
 
 import { defaultsOf } from "./defaults.ts";
-import { accountsOf } from "./limits.ts";
+import { accountsOf, readAgain } from "./limits.ts";
 
 const names: Record<string, string> = {
   antigravity: "Antigravity",
@@ -31,6 +31,8 @@ export function useUsage() {
   const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
   const remembered = useComposerDraftStore((state) => state.stickyOptionsByModelByProvider);
   const save = useAtomCommand(serverEnvironment.updateSettings, "save model defaults");
+  const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, "refresh usage limits");
+  const [refreshing, setRefreshing] = useState(false);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30_000);
@@ -46,7 +48,17 @@ export function useUsage() {
       })),
     [configs, now, remembered, save],
   );
-  return { providers, showUsed, now };
+  const refresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await readAgain(configs, refreshProviders);
+    } finally {
+      setNow(Date.now());
+      setRefreshing(false);
+    }
+  };
+  return { providers, showUsed, now, refreshing, refresh };
 }
 
 export type Provider = ReturnType<typeof useUsage>["providers"][number];
@@ -62,13 +74,15 @@ function limitsByProvider(configs: ServerConfigs, now: number) {
   }));
   // A quota source has limits without an account, so they share one row.
   for (const { providers, usageLimitSources = [] } of servers.map((server) => server.serverConfig)) {
-    for (const quota of usageLimitSources.flatMap((source) => source.quotaAccounts ?? [])) {
+    for (const { quota, checkedAt } of usageLimitSources.flatMap(({ checkedAt, quotaAccounts = [] }) =>
+      quotaAccounts.map((quota) => ({ quota, checkedAt })),
+    )) {
       const driver = providers.find(({ instanceId }) => instanceId === quota.providerInstanceId)?.driver;
       if (!driver) continue;
       let pool = pools.find((candidate) => candidate.driver === driver);
       if (!pool) pools.push((pool = { driver, windows: [] }));
       const known = new Set(pool.windows.map(({ window }) => window.id));
-      const account = { key: driver, driver, displayName: null };
+      const account = { key: driver, driver, displayName: null, limits: { checkedAt } };
       pool.windows.push(...quota.windows.filter(({ id }) => !known.has(id)).map((window) => ({ account, window })));
     }
   }

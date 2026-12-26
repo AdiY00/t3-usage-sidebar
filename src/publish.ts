@@ -78,7 +78,7 @@ export const publish = Effect.fn("publish")(function* ({ client, dist, frontend 
   const previous = `${frontend}-previous`;
   yield* versionIn(previous);
 
-  const files = yield* patchedFiles(client, dist);
+  const files = yield* patchedFiles(client, dist, version);
   const parent = path.dirname(frontend);
   yield* fs.makeDirectory(parent, { recursive: true });
   const stage = yield* fs.makeTempDirectoryScoped({ directory: parent, prefix: ".sidebar-stage-" });
