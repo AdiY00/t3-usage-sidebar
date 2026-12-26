@@ -124,7 +124,7 @@
   .row {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(42px, 26%) 32px minmax(0, 1fr);
+    grid-template-columns: minmax(42px, 28%) 32px minmax(0, 1fr);
     gap: 6px;
     align-items: center;
     margin-bottom: 3px;
@@ -159,7 +159,7 @@
   }
 
   .pair {
-    grid-template-columns: minmax(42px, 26%) repeat(2, 32px minmax(0, 1fr));
+    grid-template-columns: minmax(42px, 28%) repeat(2, 32px minmax(0, 1fr));
     row-gap: 2px;
     margin-bottom: 5px;
 
