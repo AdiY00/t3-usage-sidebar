@@ -24,6 +24,10 @@
       content: "";
     }
 
+    &[data-collapsed="true"]::after {
+      background: color-mix(in srgb, currentColor 32%, transparent);
+    }
+
     &:hover::after,
     &:focus-visible::after,
     &:active::after {
