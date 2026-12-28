@@ -24,6 +24,7 @@
   ],
   "type": "module",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "build": "tsdown",
     "typecheck": "effect-tsgo tsrs --noEmit && tsrs --noEmit -p src/sidebar",
     "lint": "oxlint --type-aware && stylelint 'src/**/*.css'",
@@ -41,7 +42,7 @@
     "@types/node": "22.20.8",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "coding-kit": "0.4.2",
+    "coding-kit": "0.4.3",
     "effect": "4.2.2",
     "eslint-plugin-regexp": "3.3.3",
     "knip": "6.58.0",

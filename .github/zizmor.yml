@@ -1,0 +1,32 @@
+# The zizmor settings of kits/github-actions/decisions.yaml (zizmor v1.33.1); its tests keep the two equal.
+# Copy to your repository (for example .github/zizmor.yml or zizmor.yml) with
+# scripts/check-workflows.ts, which keeps each audit's findings up to its decided persona, and run:
+#   zizmor --offline --config zizmor.yml --persona=auditor --no-ignores --strict-collection \
+#     --no-exit-codes --format=json .github | node scripts/check-workflows.ts --zizmor
+# Online audits (requires GH_TOKEN): the same without --offline.
+rules:
+  anonymous-definition:
+    disable: true
+  dependabot-cooldown:
+    config:
+      days: 7
+  forbidden-uses:
+    disable: true
+  insecure-url-scheme:
+    disable: true
+  known-vulnerable-actions:
+    config:
+      allow: []
+  secrets-outside-env:
+    config:
+      allow: []
+  self-hosted-runner:
+    disable: true
+  stale-action-refs:
+    disable: true
+  undocumented-permissions:
+    disable: true
+  unpinned-uses:
+    config:
+      policies:
+        "*": hash-pin
