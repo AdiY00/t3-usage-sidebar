@@ -1,8 +1,9 @@
 import { Fragment, type CSSProperties } from "react";
 import { ProviderInstanceIcon } from "virtual:t3";
 
-import { age, countdown, runsOut, type Account, type Limit, type Line } from "./limits.ts";
+import { age, countdown, resetText, rowsOf, runsOut, type Account, type Limit, type Line } from "./limits.ts";
 import { Menu, MenuButton } from "./menu.tsx";
+import { Resizable } from "./resizable.tsx";
 import { useUsage, type Provider } from "./use-usage.ts";
 
 /** How to show a limit. T3's "Show usage consumed" setting decides `showUsed`. */
@@ -21,6 +22,8 @@ function describe(limit: Limit, view: View) {
     `${percent(limit.left, view)} ${view.showUsed ? "used" : "left"}`,
     reset && `resets in ${reset}`,
     end && `runs out in ${end}`,
+    limit.idle && "its time starts when you use it",
+    limit.reset <= view.now && "reset since the last update",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -65,25 +68,27 @@ function Title({ provider: { driver, name, defaults } }: { provider: Provider })
 
 /** One account: a row per limit, with the countdown at the end of its bar. */
 function Single({ provider, account, view }: { provider: Provider; account: Account; view: View }) {
-  const limits = account.lines.flatMap(({ session, weekly, other }) => [session, weekly, other]);
   return (
     <>
       <header className="title" {...hint(provider.name, account, account.limits, view)}>
         <Title provider={provider} />
       </header>
-      {limits.map((limit) => {
-        if (!limit) return null;
-        const reset = countdown(limit.reset, view.now);
+      {account.lines.map((line) => {
+        const { heading, rows } = rowsOf(line);
         return (
-          <div
-            key={limit.label}
-            className={reset ? "row timed" : "row"}
-            {...hint(provider.name, account, [limit], view)}
-          >
-            <span className="name">{limit.label}</span>
-            <Bar limit={limit} view={view} />
-            {reset && <time>{reset}</time>}
-          </div>
+          <Fragment key={line.scope}>
+            {heading && <small className="heading">{heading}</small>}
+            {rows.map(({ name, limit }) => {
+              const reset = resetText(limit, view.now);
+              return (
+                <div key={limit.label} className="row" {...hint(provider.name, account, [limit], view)}>
+                  <span className="name">{name}</span>
+                  <Bar limit={limit} view={view} />
+                  {reset && <time>{reset}</time>}
+                </div>
+              );
+            })}
+          </Fragment>
         );
       })}
     </>
@@ -129,7 +134,7 @@ function Bars({ line, view }: { line: Line; view: View }) {
       ))}
       <span />
       {Object.entries(limits).map(([kind, limit]) => (
-        <small key={kind}>{limit && countdown(limit.reset, view.now)}</small>
+        <small key={kind}>{limit && resetText(limit, view.now)}</small>
       ))}
     </>
   );
@@ -160,7 +165,7 @@ export function Sidebar() {
   const { providers, ...view } = usage;
   return (
     <div className="t3-usage">
-      <div className="providers">
+      <Resizable>
         {providers.map((provider) => {
           const [account, ...others] = provider.accounts;
           return (
@@ -173,7 +178,7 @@ export function Sidebar() {
             </section>
           );
         })}
-      </div>
+      </Resizable>
       <Refresh {...usage} />
     </div>
   );

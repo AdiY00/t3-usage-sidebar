@@ -4,9 +4,8 @@ import { Effect } from "effect";
 import { T3Changed } from "../errors.ts";
 import { findNames, findPlace } from "./find.ts";
 
-// { registry, connectedEnvironmentIdsAtom: …, serverConfigsAtom, watchEnvironment: … }
-const serverConfigs =
-  /registry:(?<registry>[$\w]+),connectedEnvironmentIdsAtom:[$\w]+\.connectedEnvironmentIdsAtom,serverConfigsAtom:(?<atom>[$\w]+),watchEnvironment:/g;
+// registry.get(environments.serverConfigsAtom), but not the `options.registry.get(…)` of a helper
+const serverConfigs = /(?<![$\w.])(?<registry>[$\w]+)\.get\((?<environments>[$\w]+)\.serverConfigsAtom\)/g;
 // <SidebarFooter className="@container">{[ …
 const footerContent = /\(0,(?<jsx>[$\w]+)\.jsxs\)\((?<component>[$\w]+),\{className:`@container`,children:\[/g;
 // function SidebarFooter(…) { … "data-slot": "sidebar-footer"
@@ -28,7 +27,7 @@ const reactIn = (main: string) => {
 
 /** `module` is the file name of the sidebar's own module. */
 export const mainModule = Effect.fnUntraced(function* (main: string, module: string) {
-  const { registry, atom } = yield* findNames(serverConfigs, main);
+  const { registry, environments } = yield* findNames(serverConfigs, main);
   const { jsx, component } = yield* findNames(footerContent, main);
   const { end } = yield* findPlace(footerContent, main);
   const slot = yield* findPlace(footerSlot, main);
@@ -37,9 +36,10 @@ export const mainModule = Effect.fnUntraced(function* (main: string, module: str
     return yield* new T3Changed({ message: "the footer of the sidebar is built in another way" });
   }
 
-  const props = `{react:${react},jsx:${jsx},registry:${registry},serverConfigsAtom:${atom}}`;
-  const element = `(0,${jsx}.jsx)(t3UsageSidebar(${props}),{}),`;
-  return `${main.slice(0, end)}${element}${main.slice(end)}
+  const props = `{react:${react},jsx:${jsx},registry:${registry},serverConfigsAtom:${environments}.serverConfigsAtom}`;
+  // A function of its own, because a variable in the footer can have the same short name as one of these.
+  return `${main.slice(0, end)}t3UsageSidebarElement(),${main.slice(end)}
 import t3UsageSidebar from "./${module}";
+function t3UsageSidebarElement(){return(0,${jsx}.jsx)(t3UsageSidebar(${props}),{})}
 `;
 });

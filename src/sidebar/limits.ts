@@ -8,6 +8,8 @@ export interface Limit {
   pace: number | null;
   /** When it resets, or NaN if T3 doesn't know. */
   reset: number;
+  /** Nothing is used yet. Providers start the time of a limit, and so its reset, with the first use. */
+  idle: boolean;
 }
 
 /** One row of bars: a session and a weekly limit, or one limit of another kind. */
@@ -39,6 +41,7 @@ export function limitOf(window: UsageWindow, now: number): Limit {
     left: Math.round(100 - clamp(window.usedPercent)),
     pace: length > 0 && Number.isFinite(reset) ? Math.round(clamp((100 * (reset - now)) / length)) : null,
     reset,
+    idle: length > 0 && Number.isNaN(reset) && window.usedPercent <= 0,
   };
 }
 
@@ -88,6 +91,20 @@ export function accountsOf(
   }));
 }
 
+/**
+ * The rows of a line that has one below the other. "Claude and GPT session" and "Claude and GPT weekly" would both be
+ * cut to "Claude a…", so names longer than "Go monthly" go above their rows as a heading.
+ */
+export function rowsOf({ scope, session, weekly, other }: Line) {
+  const limits = Object.entries({ Session: session, Weekly: weekly, Other: other }).flatMap(([kind, limit]) =>
+    limit ? [{ kind, limit }] : [],
+  );
+  const cut = limits.some(({ limit }) => limit.label.length > 10);
+  const heading = cut && limits.length > 1 ? scope : "";
+  const rows = limits.map(({ kind, limit }) => ({ limit, name: heading ? kind : cut ? scope : limit.label }));
+  return { heading, rows };
+}
+
 /** The time from `now` until `time`, such as "3d 4h", or "" if it is unknown or over. */
 export function countdown(time: number, now: number) {
   if (!(time > now)) return "";
@@ -95,6 +112,12 @@ export function countdown(time: number, now: number) {
   const hours = Math.floor(minutes / 60);
   if (hours >= 24) return `${Math.floor(hours / 24)}d ${hours % 24}h`;
   return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+}
+
+/** What stands next to a bar: the time until the reset, or why there is none. */
+export function resetText({ idle, reset }: Pick<Limit, "idle" | "reset">, now: number) {
+  if (idle) return "idle";
+  return reset <= now ? "reset" : countdown(reset, now);
 }
 
 /** How long ago T3 read a limit. */
