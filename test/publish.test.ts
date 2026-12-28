@@ -64,10 +64,11 @@ layer(NodeServices.layer)("publish", (it) => {
       const { frontend, read, build } = yield* setup;
       expect(yield* build).toBe(true);
       const page: unknown = yield* Effect.promise(() => import(pathToFileURL(join(frontend, "assets/main-1.js")).href));
+      const refreshKey = navigator.platform.startsWith("Mac") ? "⇧⌘U" : "Alt+Shift+U";
       expect(page).toHaveProperty(
         "text",
         "Claude session weekly Work 90% 70% Home 80% 60% " +
-          "Antigravity Claude and GPT Session 100% idle Weekly 0% Updated 3h 5m ago Usage",
+          `Antigravity Claude and GPT Session 100% idle Weekly 0% Updated 3h 5m ago ${refreshKey} Usage`,
       );
       const version = /css\?v=(\w+)">\n<\/head>/.exec(yield* read("index.html"))?.[1];
       const address = (file: string): [string, string] => [`/assets/${file}`, `/assets/${file}?v=${version}`];
