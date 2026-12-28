@@ -81,6 +81,22 @@
 
     padding: 4px 3px;
     anchor-scope: --title;
+
+    &[data-dragging] {
+      opacity: 0.45;
+    }
+
+    &[data-dragging] .title {
+      cursor: grabbing;
+    }
+
+    &[data-drop="before"] {
+      box-shadow: inset 0 2px currentColor;
+    }
+
+    &[data-drop="after"] {
+      box-shadow: inset 0 -2px currentColor;
+    }
   }
 
   [data-driver*="claude" i] {
@@ -139,6 +155,8 @@
     font-size: 12px;
     font-weight: 600;
     anchor-name: --title;
+    cursor: grab;
+    touch-action: none;
   }
 
   [popovertarget] {
@@ -281,6 +299,7 @@
     box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
     color: var(--popover-foreground);
     font-size: 12px;
+    cursor: auto;
     position-anchor: --title;
     position-try-fallbacks: flip-block;
     scrollbar-width: thin;
