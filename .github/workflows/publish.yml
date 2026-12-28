@@ -1,56 +1,58 @@
 name: Publish
 
-# A pushed tag such as v0.1.0 publishes that version to npm, and then writes its GitHub Release.
-# - `verify` tests the tagged commit and packs it. It has no secrets.
-# - `publish` only sends that file to npm. It runs no code of this repository, because it can get npm's one-time login.
-# - `release` takes its text from CHANGELOG.md.
+# Run from main (Actions → Publish → Run workflow, or `gh workflow run publish.yml`) to publish `package.json`'s
+# version to npm and write its GitHub Release.
+# - `verify` runs on `main` with no secrets: checks the version isn't on npm yet, reads `CHANGELOG.md`, tests and packs.
+# - `publish` runs in the `npm` environment (restricted to `main`) with OIDC trusted publishing, and runs no repo code.
+# - `release` creates the `v<version>` tag and GitHub Release from `CHANGELOG.md`.
 on:
-  push:
-    tags:
-      - "v*.*.*"
+  workflow_dispatch:
 
 permissions: {}
 
 concurrency:
   group: publish-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   verify:
     name: Verify and pack
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read # To check out the code.
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
-      # Only for mistakes: a tag runs the workflow of its own commit. The rules for tags and the `npm` environment protect it.
-      - name: Refuse a commit that is not on main
-        run: |
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::$GITHUB_REF_NAME is not on main."
-            exit 1
-          fi
-      - name: Read the release notes
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          if [ "$(jq -r .version package.json)" != "$version" ]; then
-            echo "::error::package.json has another version than $GITHUB_REF_NAME."
-            exit 1
-          fi
-          mkdir "$RUNNER_TEMP/release"
-          awk -v title="## $version" '/^## /{found = $0 == title; next} found' CHANGELOG.md > "$RUNNER_TEMP/release/notes.md"
-          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/release/notes.md"; then
-            echo "::error::CHANGELOG.md has nothing under \"## $version\"."
-            exit 1
-          fi
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           package-manager-cache: false
+      - name: Read version and release notes
+        id: meta
+        run: |
+          name=$(jq -r .name package.json)
+          version=$(jq -r .version package.json)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid package.json version: $version"
+            exit 1
+          fi
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "::error::$name@$version is already published on npm — bump package.json first."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/release"
+          awk -v title="## $version" '/^## /{found = $0 == title; next} found' CHANGELOG.md > "$RUNNER_TEMP/release/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/release/notes.md"; then
+            echo "::error::CHANGELOG.md has nothing under \"## $version\"."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
       - run: pnpm pack --out "$RUNNER_TEMP/release/package.tgz"
@@ -61,10 +63,12 @@ jobs:
           package-manager-cache: false
       - name: Run the packed command
         working-directory: ${{ runner.temp }}
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
         run: |
           output=$(npm exec --yes --package=./release/package.tgz -- t3-usage-sidebar --version)
           echo "$output"
-          [ "$output" = "t3-usage-sidebar $GITHUB_REF_NAME" ]
+          [ "$output" = "t3-usage-sidebar v$VERSION" ]
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
@@ -93,24 +97,25 @@ jobs:
       # `latest`, and refuses one that is older than the current. With `--tag latest` it would not refuse.
       - run: npm publish ./release/package.tgz --provenance ${TAG:+--tag "$TAG"}
         env:
-          TAG: ${{ contains(github.ref_name, '-') && 'next' || '' }}
+          TAG: ${{ contains(needs.verify.outputs.version, '-') && 'next' || '' }}
 
   release:
     name: Write the GitHub Release
-    needs: publish
+    needs: [verify, publish]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      contents: write # To create the release.
+      contents: write # To create the tag and release.
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release
           path: release
       - run: >-
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "t3-usage-sidebar@${GITHUB_REF_NAME#v}"
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "t3-usage-sidebar@$VERSION"
           --notes-file release/notes.md --prerelease="$PRERELEASE"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          PRERELEASE: ${{ contains(github.ref_name, '-') }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PRERELEASE: ${{ contains(needs.verify.outputs.version, '-') }}
