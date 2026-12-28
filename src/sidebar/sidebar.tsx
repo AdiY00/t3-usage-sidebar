@@ -1,8 +1,9 @@
-import { Fragment, type CSSProperties } from "react";
+import { Fragment, useEffect, type CSSProperties } from "react";
 import { ProviderInstanceIcon } from "virtual:t3";
 
 import { age, countdown, resetText, rowsOf, runsOut, type Account, type Limit, type Line } from "./limits.ts";
 import { Menu, MenuButton } from "./menu.tsx";
+import { isRefreshKey, refreshAriaKey, refreshKeyLabel } from "./refresh-key.ts";
 import { Resizable } from "./resizable.tsx";
 import { useUsage, type Provider } from "./use-usage.ts";
 
@@ -140,19 +141,32 @@ function Bars({ line, view }: { line: Line; view: View }) {
   );
 }
 
-/** The age of the oldest reading. A click reads the limits of all accounts again. */
+/** The age of the oldest reading. A click or the refresh shortcut reads the limits of all accounts again. */
 function Refresh({ providers, now, refreshing, refresh }: ReturnType<typeof useUsage>) {
   const checked = Math.min(...providers.flatMap(({ accounts }) => accounts.map((account) => account.checked)));
   const text = providers.length === 0 ? "Usage unavailable" : `Updated ${age(checked, now)}`;
+  const shortcut = refreshKeyLabel();
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isRefreshKey(event)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat) void refresh();
+    };
+    window.addEventListener("keydown", onKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
+  }, [refresh]);
   return (
     <button
       type="button"
       className="refresh"
-      title="Refresh usage"
+      title={`Refresh usage (${shortcut})`}
+      aria-keyshortcuts={refreshAriaKey()}
       aria-busy={refreshing}
       onClick={() => void refresh()}
     >
-      {refreshing ? "Refreshing…" : text}
+      <span>{refreshing ? "Refreshing…" : text}</span>
+      <kbd>{shortcut}</kbd>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5" />
       </svg>

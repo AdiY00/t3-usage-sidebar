@@ -7,6 +7,7 @@ Built for T3 Code 0.1.18 (and still works with 0.1.17).
 - **Works with T3 Code 0.1.18:** updated the main-module patch to find `serverConfigsAtom` in 0.1.18 and avoid name shadowing in the sidebar footer.
 - **Resize and collapse the usage list:** drag the handle above the limits (or use the arrow keys) to adjust its height between 80px and 60% of the window; double-click (or drag past the bottom) to collapse and expand while remembering your height, and `Alt`+double-click (or `Home`) to reset to the default height.
 - **Explain missing countdowns:** limits whose window hasn't started yet show `idle`, and stale limits past their reset time show `reset`, with explanatory tooltips.
+- **Refresh shortcut:** press `⇧ ⌘ U` on macOS (`Alt Shift U` elsewhere) to refresh usage limits for all accounts, shown next to the refresh button.
 - **Cleaner layout and grouping:** all bars in a section align to the same right edge, and long scoped limits (such as "Claude and GPT session" / "Claude and GPT weekly") group under a shared heading as Session and Weekly.
 
 ## 0.1.0
