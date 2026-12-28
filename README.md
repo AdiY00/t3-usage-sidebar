@@ -110,7 +110,7 @@ node dist/cli.mjs
 
 The installer uses [Effect](https://effect.website), and [coding-kit](https://github.com/WolfieLeader/coding-kit) sets up the checks.
 
-**To release:** in a pull request, set the version in `package.json` and add `## <version>` to `CHANGELOG.md`. After the merge, push the tag `v<version>`. GitHub Actions then publishes it to npm and writes the GitHub Release.
+**To release:** in a pull request, set the version in `package.json` and add `## <version>` to `CHANGELOG.md`. After the merge, a maintainer runs the **Publish** workflow on `main` (Actions → Publish → Run workflow). It publishes to npm, then creates the tag `v<version>` and the GitHub Release.
 
 ## Contributions 🤝
 
