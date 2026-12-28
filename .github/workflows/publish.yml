@@ -3,7 +3,8 @@ name: Publish
 # Run from main (Actions → Publish → Run workflow, or `gh workflow run publish.yml`) to publish `package.json`'s
 # version to npm and write its GitHub Release.
 # - `verify` runs on `main` with no secrets: checks the version isn't on npm yet, reads `CHANGELOG.md`, tests and packs.
-# - `publish` runs on `main` with OIDC trusted publishing, and runs no repo code.
+# - `publish` runs on `main` with OIDC trusted publishing, and runs no repo code. It refuses when `main` has moved on
+#   since the run started, or when the tag `v<version>` is at another commit.
 # - `release` creates the `v<version>` tag and GitHub Release from `CHANGELOG.md`.
 on:
   workflow_dispatch:
@@ -83,6 +84,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
+      contents: read # To ask where main and the tag are.
       id-token: write # npm's login: trusted publishing takes this instead of a token, and signs where the package is from.
     steps:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -93,6 +95,28 @@ jobs:
         with:
           name: release
           path: release
+      # GitHub lets no workflow token make a release whose commit has other workflow files than main has now, and for a
+      # tag that exists it ignores the release's target. By then npm would already have the version.
+      - name: Refuse to publish when main has moved on or the tag is at another commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/heads/main" --jq .sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::error::main is at $head now, and this run tested $GITHUB_SHA. Run the workflow again on main."
+            exit 1
+          fi
+          if tagged=$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/v$VERSION" --jq .sha 2> "$RUNNER_TEMP/tag.log"); then
+            if [ "$tagged" != "$GITHUB_SHA" ]; then
+              echo "::error::The tag v$VERSION is at $tagged, not at the tested commit $GITHUB_SHA."
+              exit 1
+            fi
+          elif ! grep -qE 'HTTP (404|422)' "$RUNNER_TEMP/tag.log"; then
+            cat "$RUNNER_TEMP/tag.log"
+            echo "::error::GitHub didn't say whether it has the tag v$VERSION."
+            exit 1
+          fi
       # A version such as 0.2.0-rc.1 must not become the one that npx installs. Without a tag npm makes the version
       # `latest`, and refuses one that is older than the current. With `--tag latest` it would not refuse.
       - run: npm publish ./release/package.tgz --provenance ${TAG:+--tag "$TAG"}
@@ -112,7 +136,8 @@ jobs:
           name: release
           path: release
       # Tag creation may be restricted by the repo's `release-tags` ruleset; npm publish has already succeeded.
-      - continue-on-error: true
+      - id: create
+        continue-on-error: true
         run: >-
           gh release create "v$VERSION" --target "$GITHUB_SHA" --title "t3-usage-sidebar@$VERSION"
           --notes-file release/notes.md --prerelease="$PRERELEASE"
@@ -121,3 +146,15 @@ jobs:
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.verify.outputs.version }}
           PRERELEASE: ${{ contains(needs.verify.outputs.version, '-') }}
+      # A tag can also come between the check before npm and the release.
+      - name: Check that the tag is at the tested commit
+        if: steps.create.outcome == 'success'
+        run: |
+          tagged=$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/v$VERSION" --jq .sha)
+          if [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::error::The tag v$VERSION is at $tagged, not at the tested commit $GITHUB_SHA."
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}

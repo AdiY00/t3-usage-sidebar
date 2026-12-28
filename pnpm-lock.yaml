@@ -189,8 +189,8 @@ importers:
         specifier: 4.2.2
         version: 4.2.2(effect@4.2.2)(redis@6.4.0)
       '@effect/tsgo':
-        specifier: 0.79.0
-        version: 0.79.0
+        specifier: 0.80.0
+        version: 0.80.0
       '@effect/vitest':
         specifier: 4.2.2
         version: 4.2.2(effect@4.2.2)(vitest@5.1.2(@types/node@22.20.8)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)))
@@ -204,8 +204,8 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.4)
       coding-kit:
-        specifier: 0.4.3
-        version: 0.4.3(effect@4.2.2)(eslint-plugin-regexp@3.3.3(eslint@10.17.0(jiti@2.7.0)))(knip@6.58.0)(oxc-parser@0.162.0)(oxc-resolver@11.25.0)(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(stylelint-plugin-use-baseline@1.5.0(stylelint@18.3.0))(stylelint@18.3.0)(tsrs@7.1.0)(zod@4.6.7)
+        specifier: 0.5.0
+        version: 0.5.0(effect@4.2.2)(eslint-plugin-regexp@3.3.3(eslint@10.17.0(jiti@2.7.0)))(knip@6.59.0)(oxc-parser@0.162.0)(oxc-resolver@11.25.0)(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(stylelint-plugin-use-baseline@1.6.0(stylelint@18.3.0))(stylelint@18.3.0)(tsrs@7.1.0)(zod@4.6.7)
       effect:
         specifier: 4.2.2
         version: 4.2.2
@@ -213,8 +213,8 @@ importers:
         specifier: 3.3.3
         version: 3.3.3(eslint@10.17.0(jiti@2.7.0))
       knip:
-        specifier: 6.58.0
-        version: 6.58.0
+        specifier: 6.59.0
+        version: 6.59.0
       oxfmt:
         specifier: 0.84.0
         version: 0.84.0
@@ -237,11 +237,11 @@ importers:
         specifier: 18.3.0
         version: 18.3.0
       stylelint-plugin-use-baseline:
-        specifier: 1.5.0
-        version: 1.5.0(stylelint@18.3.0)
+        specifier: 1.6.0
+        version: 1.6.0(stylelint@18.3.0)
       tsdown:
-        specifier: 0.23.12
-        version: 0.23.12(publint@0.3.25)(tsrs@7.1.0)
+        specifier: 0.23.13
+        version: 0.23.13(publint@0.3.25)(tsrs@7.1.0)
       tsrs:
         specifier: 7.1.0
         version: 7.1.0
@@ -314,43 +314,43 @@ packages:
       effect: ^4.2.2
       redis: '>=5.1.0 <7.0.0'
 
-  '@effect/tsgo-darwin-arm64@0.79.0':
-    resolution: {integrity: sha512-8g36Kk9yACuKv4NX6+sZzjv3OdPRkmsE7WFkjZl6K3Y9Rh78AQ6QzoSto3qntpWM7502RbZ2aeGyy88e2ZOhZw==}
+  '@effect/tsgo-darwin-arm64@0.80.0':
+    resolution: {integrity: sha512-lMd3ZhtsMOOQ01pn9Nn1Sjzf0muKYaMK49oS3AivjMuuGII3KcMjH6TGDTKw7989ebbTXhZQXhKHBoRmpucajQ==}
     cpu: [arm64]
     os: [darwin]
 
-  '@effect/tsgo-darwin-x64@0.79.0':
-    resolution: {integrity: sha512-DLoBI76Hk8+BK/V7rp+rAsx2p7HW5aQhTiWQK5eib73IYOzNjlNNlK/kQBSBXEtSr53nv7ObcUTuOpZIT7UuWg==}
+  '@effect/tsgo-darwin-x64@0.80.0':
+    resolution: {integrity: sha512-aJktY9RCx6kwK5AbGillpS2ytMcAvRgszqhKqQAnfFuIZ9MfwkWwJ5ywDhVmpbeM5nRXd2DYNuUJXM2F/lINZA==}
     cpu: [x64]
     os: [darwin]
 
-  '@effect/tsgo-linux-arm64@0.79.0':
-    resolution: {integrity: sha512-m0bMIocyDvzofpUtHA27fIV9lz7vjKueb1MNU1PoQOf0Zvm4wdUhiAqo0wRsYMgLnZRwhySn+tEkpan3MzGZhg==}
+  '@effect/tsgo-linux-arm64@0.80.0':
+    resolution: {integrity: sha512-ii3pDdGxDJT9e06sD/VJ90Kzlr9yZD71LGX7x9AlxpUQSfrpfHNtKUw0TRqlx1wI7dwyUJH0MhqzeAbRF8jGRw==}
     cpu: [arm64]
     os: [linux]
 
-  '@effect/tsgo-linux-arm@0.79.0':
-    resolution: {integrity: sha512-a8KtJXcswIYpGLJUK4GvBkmXgZV9qDIvSyCSvzHpxCkuzjCEvUfZAVt8h/vQO9EXaHcPG/8/I9s5jz8PkTN+WQ==}
+  '@effect/tsgo-linux-arm@0.80.0':
+    resolution: {integrity: sha512-zVjA+Vj5W9hmPlEXGYNpeAAdQFnVQWGAVRZvFmrtL26I9Dhht/KRBMGDWalw/fk+IjPVgDYr8JnSQu9jMezFsQ==}
     cpu: [arm]
     os: [linux]
 
-  '@effect/tsgo-linux-x64@0.79.0':
-    resolution: {integrity: sha512-gzbCDoTibVHeJwSwgigaK0rwcMnxG13l1o0detpJfZ+82rXRr1qZAPvvXrMJI6AruD2MUUX7YBRDxJ+Lo1JPPA==}
+  '@effect/tsgo-linux-x64@0.80.0':
+    resolution: {integrity: sha512-lTh06tQHK9COeS8RmDa+Jn5aOdVJQqDDo/GrLkpfcFgcyU2U2D407vepJyLOGXtwFw70LDAK8mdJ36bLHLpKBg==}
     cpu: [x64]
     os: [linux]
 
-  '@effect/tsgo-win32-arm64@0.79.0':
-    resolution: {integrity: sha512-ClfSLKFAHUxcx6QwrVxLXxN7BU+Yp9v+X0Enjps9PKHYOZDvVlKKAa2/Wtehlsj9xP95byIEZrc0TmRK+ldACg==}
+  '@effect/tsgo-win32-arm64@0.80.0':
+    resolution: {integrity: sha512-0c1uqwx9vz8xzYF7y91Mi+i8vhooEYRMPKQZJU1Ho1jl2HJmZYfFglQgfssqPCAGjeYGwyDV+/0xX8bsAvPkGQ==}
     cpu: [arm64]
     os: [win32]
 
-  '@effect/tsgo-win32-x64@0.79.0':
-    resolution: {integrity: sha512-ks/2YurLlS4YiSizksaiqEcEoGzsBTMzubnfIFA0ezZZzEmltncgPRXdUU7mOOGRD3ohCcpKA86xkMaX+0qQDg==}
+  '@effect/tsgo-win32-x64@0.80.0':
+    resolution: {integrity: sha512-e6Q3Z9QMoSAUvmrElbyd8hDG234G8KflPZup+p/rm/aJt3PvLWCioWVEr1yTHfZRD1IDgF5JYWRtDB6exNlszw==}
     cpu: [x64]
     os: [win32]
 
-  '@effect/tsgo@0.79.0':
-    resolution: {integrity: sha512-+9FsYe09SKjfN1SGisNFQpmg8D2pR/n/hVpswrS0NSP8ehJMKMG215/JyBYFPGQsLyYjm48u4FPuY4m3IrnXcg==}
+  '@effect/tsgo@0.80.0':
+    resolution: {integrity: sha512-Daom5OUeRo1ShSkudDJF3kGiJnVqNcr1e13KpvIHkRcobXfLcSUVWpq/zdv/gUbXvG/U06H/Wk7fZaLUz8PtkQ==}
     hasBin: true
 
   '@effect/vitest@4.2.2':
@@ -1370,8 +1370,8 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
-  coding-kit@0.4.3:
-    resolution: {integrity: sha512-ERU/jhmypwG++XqxzcRsLDGNimQk30NjAPfdCDUyUU7zFkKm39ecrQuDHuf9TgwKEnGT93p5/6diylEu5V3ZjQ==}
+  coding-kit@0.5.0:
+    resolution: {integrity: sha512-NcBjl1LjxfAN/nQwzsbWj8tCFK77U0sVswH5N1JLiNz0KcSlVoOSRXum17vuuDEGxUNBZh0Dmv4P+zn6tmV+bQ==}
     engines: {node: '>=26.0.0'}
     hasBin: true
     peerDependencies:
@@ -1655,8 +1655,8 @@ packages:
   keyv@5.6.0:
     resolution: {integrity: sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==}
 
-  knip@6.58.0:
-    resolution: {integrity: sha512-8nsR2coSp3AS4uFclRFVX5DOAS3Fi9SFhPUj3ztW2M+xKzfVP7xXqx9drWlcOFj9hLACQt6rhVtmcjCiiGIHpg==}
+  knip@6.59.0:
+    resolution: {integrity: sha512-go++yOJs8hIFiCAz/XqazSyreUFOhv/daDOVhSqv6eL3P0ZI6iSHqRq7NneMVmuflP3HnZoOlCGoR++1ZzE9qw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -1982,8 +1982,8 @@ packages:
     resolution: {integrity: sha512-1tB5mhVo7U+ETBKNf92xT4hrQa3pm0MZ0PQvuDnWgAAGHDsfp4lPSpiS6psrSiet87wyGPh9ft6wmhOMQ0hDiw==}
     engines: {node: '>=14.16'}
 
-  stylelint-plugin-use-baseline@1.5.0:
-    resolution: {integrity: sha512-MhSXAUrAuuaPYX0Vw0P8vyoFimje4inGiryzrU1IIP0a9rp1y72eKwDDlDUMePAZwtamS3KXPZ43THTnJQYy7w==}
+  stylelint-plugin-use-baseline@1.6.0:
+    resolution: {integrity: sha512-l7hhabDEil9NirphvdSpktExGYgiZn+8z6iT/YYz5p8nEImPUo0sNo5itS6NGgqopay5ZGhTSXSd1uom9/HZbg==}
     peerDependencies:
       stylelint: ^16.0.2 || ^17.0.0 || ^18.0.0
 
@@ -2011,14 +2011,14 @@ packages:
   tinyps@0.5.2:
     resolution: {integrity: sha512-sYhvdbpuo2rGE7u/jPUMiZz4H2LCaOodUtRD9ot4DLNFQbr884g9zozoJnxLI+1r4hXqWkmdHUl8Yig2Rllxxw==}
 
-  tsdown@0.23.12:
-    resolution: {integrity: sha512-WTzOcIIaQJtrJEgclNUz9pIzBrUZOtb5qjX+0cK+WibMETdwd5GybihvTJkWpqRwtRYB1E6vBs8jCCowKCMCIQ==}
+  tsdown@0.23.13:
+    resolution: {integrity: sha512-7xwZtXbEtvHYRJw72asmg1y3Z4Yv+4g6j6ASt4lfudkyHYOBAXno7AgXxVZZtDV1VP2AesKEKpBsi3UE3rUgrg==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
       '@arethetypeswrong/core': ^0.18.1
-      '@tsdown/css': 0.23.12
-      '@tsdown/exe': 0.23.12
+      '@tsdown/css': 0.23.13
+      '@tsdown/exe': 0.23.13
       '@vitejs/devtools': '*'
       publint: ^0.3.8
       tsx: '*'
@@ -2281,36 +2281,36 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@effect/tsgo-darwin-arm64@0.79.0':
+  '@effect/tsgo-darwin-arm64@0.80.0':
     optional: true
 
-  '@effect/tsgo-darwin-x64@0.79.0':
+  '@effect/tsgo-darwin-x64@0.80.0':
     optional: true
 
-  '@effect/tsgo-linux-arm64@0.79.0':
+  '@effect/tsgo-linux-arm64@0.80.0':
     optional: true
 
-  '@effect/tsgo-linux-arm@0.79.0':
+  '@effect/tsgo-linux-arm@0.80.0':
     optional: true
 
-  '@effect/tsgo-linux-x64@0.79.0':
+  '@effect/tsgo-linux-x64@0.80.0':
     optional: true
 
-  '@effect/tsgo-win32-arm64@0.79.0':
+  '@effect/tsgo-win32-arm64@0.80.0':
     optional: true
 
-  '@effect/tsgo-win32-x64@0.79.0':
+  '@effect/tsgo-win32-x64@0.80.0':
     optional: true
 
-  '@effect/tsgo@0.79.0':
+  '@effect/tsgo@0.80.0':
     optionalDependencies:
-      '@effect/tsgo-darwin-arm64': 0.79.0
-      '@effect/tsgo-darwin-x64': 0.79.0
-      '@effect/tsgo-linux-arm': 0.79.0
-      '@effect/tsgo-linux-arm64': 0.79.0
-      '@effect/tsgo-linux-x64': 0.79.0
-      '@effect/tsgo-win32-arm64': 0.79.0
-      '@effect/tsgo-win32-x64': 0.79.0
+      '@effect/tsgo-darwin-arm64': 0.80.0
+      '@effect/tsgo-darwin-x64': 0.80.0
+      '@effect/tsgo-linux-arm': 0.80.0
+      '@effect/tsgo-linux-arm64': 0.80.0
+      '@effect/tsgo-linux-x64': 0.80.0
+      '@effect/tsgo-win32-arm64': 0.80.0
+      '@effect/tsgo-win32-x64': 0.80.0
 
   '@effect/vitest@4.2.2(effect@4.2.2)(vitest@5.1.2(@types/node@22.20.8)(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)))':
     dependencies:
@@ -2911,17 +2911,17 @@ snapshots:
 
   chai@6.3.0: {}
 
-  coding-kit@0.4.3(effect@4.2.2)(eslint-plugin-regexp@3.3.3(eslint@10.17.0(jiti@2.7.0)))(knip@6.58.0)(oxc-parser@0.162.0)(oxc-resolver@11.25.0)(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(stylelint-plugin-use-baseline@1.5.0(stylelint@18.3.0))(stylelint@18.3.0)(tsrs@7.1.0)(zod@4.6.7):
+  coding-kit@0.5.0(effect@4.2.2)(eslint-plugin-regexp@3.3.3(eslint@10.17.0(jiti@2.7.0)))(knip@6.59.0)(oxc-parser@0.162.0)(oxc-resolver@11.25.0)(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(stylelint-plugin-use-baseline@1.6.0(stylelint@18.3.0))(stylelint@18.3.0)(tsrs@7.1.0)(zod@4.6.7):
     optionalDependencies:
       effect: 4.2.2
       eslint-plugin-regexp: 3.3.3(eslint@10.17.0(jiti@2.7.0))
-      knip: 6.58.0
+      knip: 6.59.0
       oxc-parser: 0.162.0
       oxc-resolver: 11.25.0
       oxfmt: 0.84.0
       oxlint: 1.99.0(oxlint-tsgolint@7.1.2000)
       stylelint: 18.3.0
-      stylelint-plugin-use-baseline: 1.5.0(stylelint@18.3.0)
+      stylelint-plugin-use-baseline: 1.6.0(stylelint@18.3.0)
       tsrs: 7.1.0
       zod: 4.6.7
 
@@ -3154,7 +3154,7 @@ snapshots:
     dependencies:
       '@keyv/serialize': 1.1.1
 
-  knip@6.58.0:
+  knip@6.59.0:
     dependencies:
       formatly: 0.14.0
       get-tsconfig: 4.14.8
@@ -3528,7 +3528,7 @@ snapshots:
 
   strip-json-comments@5.0.3: {}
 
-  stylelint-plugin-use-baseline@1.5.0(stylelint@18.3.0):
+  stylelint-plugin-use-baseline@1.6.0(stylelint@18.3.0):
     dependencies:
       css-tree: 3.2.1
       is-plain-object: 5.1.0
@@ -3571,7 +3571,7 @@ snapshots:
 
   tinyps@0.5.2: {}
 
-  tsdown@0.23.12(publint@0.3.25)(tsrs@7.1.0):
+  tsdown@0.23.13(publint@0.3.25)(tsrs@7.1.0):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
