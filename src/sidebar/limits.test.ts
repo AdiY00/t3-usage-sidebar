@@ -1,7 +1,7 @@
 import type { ServerConfig, UsageWindow } from "virtual:t3";
 import { expect, test, vi } from "vitest";
 
-import { accountsOf, age, countdown, limitOf, readAgain, runsOut } from "./limits.ts";
+import { accountsOf, age, countdown, limitOf, readAgain, resetText, rowsOf, runsOut } from "./limits.ts";
 
 const now = Date.parse("2026-01-01T00:00:00Z");
 const minutes = (count: number) => now + count * 60_000;
@@ -12,11 +12,13 @@ const window = (kind: UsageWindow["kind"], label: string, usedPercent: number, e
   usedPercent,
   ...extra,
 });
-const rows = (...windows: UsageWindow[]) =>
+const accountOf = (...windows: UsageWindow[]) =>
   accountsOf(
     windows.map((window) => ({ account: { key: "a", displayName: "A", limits: { checkedAt: "" } }, window })),
     now,
-  ).flatMap(({ lines }) =>
+  );
+const rows = (...windows: UsageWindow[]) =>
+  accountOf(...windows).flatMap(({ lines }) =>
     lines.map(({ scope, session, weekly, other }) => [scope, session?.left, weekly?.left, other?.left]),
   );
 
@@ -31,6 +33,27 @@ test("a limit for some models gets its own row once it is used", () => {
 
 test("a limit that is neither a session nor a week stands alone", () => {
   expect(rows(window("monthly", "Monthly spend", 40))).toStrictEqual([["Monthly spend", undefined, undefined, 60]]);
+});
+
+test("a name that is too long for its row goes above the rows", () => {
+  const names = (...windows: UsageWindow[]) =>
+    accountOf(...windows).flatMap(({ lines }) =>
+      lines.map(rowsOf).map(({ heading, rows }) => [heading, ...rows.map(({ name }) => name)]),
+    );
+  const group = "Claude and GPT";
+  const gemini = [window("session", "Session", 22), window("weekly", "Weekly", 70)];
+  expect(
+    names(...gemini, window("session", `${group} session`, 0), window("weekly", `${group} weekly`, 100)),
+  ).toStrictEqual([
+    ["", "Session", "Weekly"],
+    [group, "Session", "Weekly"],
+  ]);
+  expect(names(window("weekly", "Weekly · Fable", 5))).toStrictEqual([["", "Fable"]]);
+  const go = [window("session", "Go session", 5), window("weekly", "Go weekly", 5), window("monthly", "Go monthly", 5)];
+  expect(names(...go)).toStrictEqual([
+    ["", "Go session", "Go weekly"],
+    ["", "Go monthly"],
+  ]);
 });
 
 test("a limit without a number is left out", () => {
@@ -64,9 +87,24 @@ test("countdowns", () => {
   expect([minutes(0), minutes(-5), Number.NaN].map((time) => countdown(time, now))).toStrictEqual(["", "", ""]);
 });
 
+test("a limit without a countdown says why", () => {
+  const text = (usedPercent: number, extra: Partial<UsageWindow>) =>
+    resetText(limitOf(window("session", "Session", usedPercent, extra), now), now);
+  const at = (count: number) => ({ resetsAt: new Date(minutes(count)).toISOString(), windowDurationMins: 300 });
+  expect(text(10, at(89))).toBe("1h 29m");
+  expect(text(0, at(89))).toBe("1h 29m");
+  // Claude and Antigravity send no reset for a session that hasn't started.
+  expect(text(0, { windowDurationMins: 300 })).toBe("idle");
+  // T3 read this one before it reset.
+  expect(text(10, at(-5))).toBe("reset");
+  // A spending limit has no time at all, and a used limit isn't idle.
+  expect(text(0, {})).toBe("");
+  expect(text(100, { windowDurationMins: 300 })).toBe("");
+});
+
 test("a limit runs out early only if it is used faster than time passes", () => {
   // Half the time is over and 80% is used, so the last 20% takes a quarter of the time so far.
-  const limit = { label: "Session", left: 20, pace: 50, reset: minutes(120) };
+  const limit = { label: "Session", left: 20, pace: 50, reset: minutes(120), idle: false };
   expect(runsOut(limit, now)).toBe("30m");
   expect(runsOut({ ...limit, left: 46 }, now)).toBe("");
   expect(runsOut({ ...limit, pace: null }, now)).toBe("");

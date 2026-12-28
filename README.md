@@ -31,7 +31,7 @@
 
 ## Installation 📦
 
-Requires Node.js 22 or later, and T3 Code. Built for T3 Code 0.1.17.
+Requires Node.js 22 or later, and T3 Code. Built for T3 Code 0.1.18.
 
 ```bash
 npx t3-usage-sidebar
@@ -55,10 +55,12 @@ That is all: it rebuilds itself after each T3 update.
 
 - **Bar:** how much is left. It follows T3's **Show usage consumed** setting.
 - **Line on the bar:** an even pace. If the bar ends before the line, you are using it too fast.
-- **Time:** when the limit resets.
+- **Time:** when the limit resets. Two words can stand in its place:
+  - **idle:** you haven't used the limit yet. Its time starts with the first use, so there is no reset to count down to.
+  - **reset:** the limit was reset after T3 last read it, so the bar is out of date. Refresh to see the new one.
 - **Hover a row:** all of its limits, and when it runs out if you keep this pace. A limit for only some models stays here until you use it.
-
 - **Updated 4m ago:** the age of the oldest number. Click it to read the limits of all accounts again. If it stays old, one account can't be read: hover its row to see its age.
+- **Handle at the top:** drag it to change the height, and the limits scroll if they don't fit. Double-click (or drag all the way down) to collapse and expand it while remembering your height; `Alt` + double-click (or `Home`) brings back the usual height. The arrow keys, `Enter`, and `Space` work too. For the width, drag the edge of T3's sidebar.
 
 ### Several accounts
 

@@ -92,6 +92,10 @@ declare module "virtual:t3" {
     readonly value?: T;
   }
   export const serverConfigsAtom: Atom<ServerConfigs>;
+  /** Since T3 0.1.18, `serverConfigsAtom` omits `providers`; this atom carries the full config per environment. */
+  export const presentationsWithProvidersAtom:
+    | Atom<ReadonlyMap<string, { readonly serverConfig: ServerConfig | null }>>
+    | undefined;
   export const registry: {
     get: <T>(atom: Atom<T>) => T;
     subscribe: (atom: Atom<unknown>, listener: () => void) => () => void;

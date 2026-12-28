@@ -18,21 +18,24 @@ Tc(Mo(new Map([[id,p]])),now);$a.getState().stickyOptionsByModelByProvider;let s
 const main = `import React from "${import.meta.resolve("react")}";
 import Q from "${import.meta.resolve("react/jsx-runtime")}";
 import { renderToStaticMarkup } from "${import.meta.resolve("react-dom/server")}";
-import{i as Reg,j as Atom}from"./shared.js";
-const Z={...React,useSyncExternalStore:(_,read)=>read()},A={};
-const app={registry:Reg,connectedEnvironmentIdsAtom:A.connectedEnvironmentIdsAtom,serverConfigsAtom:Atom,watchEnvironment:0};
+import{i as Reg,j as Atom,k as PresentationsAtom}from"./shared.js";
+const Z={...React,useSyncExternalStore:(_,read)=>read()},A={serverConfigsAtom:Atom,presentationsWithProvidersAtom:PresentationsAtom};
+const policy=(id)=>Reg.get(A.serverConfigsAtom).get(id),other=(options)=>options.registry.get(options.serverConfigsAtom);
+globalThis.window={innerHeight:800};globalThis.localStorage={getItem:()=>null};
 function $f(e){Z.useSyncExternalStore(()=>{},()=>0);return(0,Q.jsx)(\`footer\`,{"data-slot":\`sidebar-footer\`,...e})}
-const html=renderToStaticMarkup((0,Q.jsxs)($f,{className:\`@container\`,children:[(0,Q.jsx)(\`a\`,{children:\`Usage\`})]}));
+const footer=(Reg,A)=>(0,Q.jsxs)($f,{className:\`@container\`,children:[(0,Q.jsx)(\`a\`,{children:\`Usage\`})]});
+const html=renderToStaticMarkup(footer());
 export const text=html.replaceAll(/<[^>]+>/g," ").split(/\\s+/).filter(Boolean).join(" ");`;
 
 const shared = `const account=(key,displayName)=>({key,driver:"claudeAgent",displayName,limits:{checkedAt:new Date(Date.now()-[5,184.5][key]*60_000)}});
-const window=(kind,usedPercent)=>({id:kind,kind,label:kind,usedPercent});
+const window=(kind,usedPercent)=>({id:kind,kind,label:kind,usedPercent,windowDurationMins:300});
+const single=(label,kind,usedPercent)=>({members:[{account:{...account("0"),driver:"antigravity"},window:{...window(kind,usedPercent),id:label,label}}]});
 const members=(kind,...used)=>({members:used.map((percent,i)=>({account:account(\`\${i}\`,["Work","Home"][i]),window:window(kind,percent)}))});
 const b={updateSettings:{},refreshProviders:{}},c=(select)=>select({usageLimitsShowUsed:false}),d=()=>null;
-const e=()=>[{driver:"claudeAgent",windows:[members("session",10,20),members("weekly",30,40)]}],f=()=>[account("0"),account("1")];
+const e=(accounts)=>accounts.length?[{driver:"claudeAgent",windows:[members("session",10,20),members("weekly",30,40)]},{driver:"antigravity",windows:[single("Claude and GPT session","session",0),single("Claude and GPT weekly","weekly",100)]}]:[],f=(envs)=>[...envs.values()].some(({serverConfig})=>serverConfig.providers?.length)?[account("0"),account("1")]:[];
 const g=(select)=>select({stickyOptionsByModelByProvider:{}}),h=()=>()=>{};
-const i={get:()=>new Map([["server",{providers:[],settings:{}}]]),subscribe:()=>()=>{}},j={};
-export{b,c,d,e,f,g,h,i,j};`;
+const i={get:(atom)=>atom===k?new Map([["server",{serverConfig:{providers:[{instanceId:"claude",driver:"claudeAgent",enabled:true,models:[]}],settings:{}}}]]):new Map([["server",{settings:{}}]]),subscribe:()=>()=>{}},j={},k={};
+export{b,c,d,e,f,g,h,i,j,k};`;
 
 /** A small T3 in a temporary folder, and the ways to change it and to build from it. */
 const setup = Effect.gen(function* () {
@@ -56,12 +59,16 @@ const setup = Effect.gen(function* () {
 });
 
 layer(NodeServices.layer)("publish", (it) => {
-  it.effect("shows a row per account above T3's own footer", () =>
+  it.effect("shows the limits above T3's own footer", () =>
     Effect.gen(function* () {
       const { frontend, read, build } = yield* setup;
       expect(yield* build).toBe(true);
       const page: unknown = yield* Effect.promise(() => import(pathToFileURL(join(frontend, "assets/main-1.js")).href));
-      expect(page).toHaveProperty("text", "Claude session weekly Work 90% 70% Home 80% 60% Updated 3h 5m ago Usage");
+      expect(page).toHaveProperty(
+        "text",
+        "Claude session weekly Work 90% 70% Home 80% 60% " +
+          "Antigravity Claude and GPT Session 100% idle Weekly 0% Updated 3h 5m ago Usage",
+      );
       const version = /css\?v=(\w+)">\n<\/head>/.exec(yield* read("index.html"))?.[1];
       const address = (file: string): [string, string] => [`/assets/${file}`, `/assets/${file}?v=${version}`];
       const imports = Object.fromEntries(["main-1.js", "t3-usage-sidebar.js"].map(address));

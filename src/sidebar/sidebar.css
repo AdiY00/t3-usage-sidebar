@@ -4,9 +4,35 @@
   line-height: 1.2;
 
   > .providers {
-    max-height: min(42vh, 340px);
     overflow-y: auto;
     scrollbar-width: thin;
+  }
+
+  > .resize {
+    display: grid;
+    place-items: center;
+    height: 9px;
+    outline: none;
+    cursor: ns-resize;
+    touch-action: none;
+
+    &::after {
+      width: 28px;
+      height: 3px;
+      border-radius: 2px;
+      background: color-mix(in srgb, currentColor 16%, transparent);
+      content: "";
+    }
+
+    &[data-collapsed="true"]::after {
+      background: color-mix(in srgb, currentColor 32%, transparent);
+    }
+
+    &:hover::after,
+    &:focus-visible::after,
+    &:active::after {
+      background: color-mix(in srgb, currentColor 50%, transparent);
+    }
   }
 
   > .refresh {
@@ -154,8 +180,14 @@
     }
   }
 
-  .timed .bar {
+  /* Bars in one section are equally long, also next to a limit without a countdown. */
+  section:has(time) .bar {
     margin-right: 50px;
+  }
+
+  .heading {
+    display: block;
+    margin: 5px 0 3px;
   }
 
   .pair {
