@@ -1,0 +1,54 @@
+name: Security
+
+# From coding-kit's kits/github-actions/templates/security.yml. The weekly run finds what became known since the last
+# change, such as a new advisory for a locked package.
+on:
+  pull_request:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    name: Security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read # To check out the code.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # betterleaks reads every commit.
+          persist-credentials: false
+      - name: Install pinned CLI tools
+        run: |
+          PREFIX="$RUNNER_TEMP/tools" sh tools/ubuntu.sh
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      - name: Scan the git history for secrets (betterleaks)
+        run: betterleaks git --no-banner --no-color --redact --no-allow-signatures --include=merges --config .betterleaks.toml
+      - name: Scan the lockfile for known vulnerabilities (osv-scanner)
+        run: osv-scanner scan source --lockfile=pnpm-lock.yaml
+      - name: Lint the workflows (actionlint)
+        run: actionlint
+      # With the token, zizmor also asks GitHub whether each pinned SHA is from the action's own repository, whether its
+      # comment names the right tag, and whether it has advisories.
+      - name: Audit the workflows (zizmor)
+        run: zizmor --min-severity medium --strict-collection .
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Check each locked package against its registry signature
+        run: pnpm audit signatures
+      - name: Find unused files, exports and dependencies (knip)
+        run: pnpm knip
