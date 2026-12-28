@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   collectLimitAccounts,
   collectLimitPools,
+  presentationsWithProvidersAtom,
   registry,
   serverConfigsAtom,
   serverEnvironment,
   useAtomCommand,
   useClientSettings,
   useComposerDraftStore,
+  type ServerConfig,
   type ServerConfigs,
 } from "virtual:t3";
 
@@ -22,8 +24,22 @@ const names: Record<string, string> = {
   openCode: "OpenCode",
 };
 
-const subscribe = (listener: () => void) => registry.subscribe(serverConfigsAtom, listener);
-const readConfigs = () => registry.get(serverConfigsAtom);
+const configsAtom = presentationsWithProvidersAtom ?? serverConfigsAtom;
+const subscribe = (listener: () => void) => registry.subscribe(configsAtom, listener);
+
+let lastPresentations: ReadonlyMap<string, { readonly serverConfig: ServerConfig | null }> | undefined;
+let lastConfigs: ServerConfigs = new Map();
+
+/** Reads full server configs (including providers on T3 0.1.18+, falling back to `serverConfigsAtom` on 0.1.17). */
+const readConfigs = (): ServerConfigs => {
+  if (!presentationsWithProvidersAtom) return registry.get(serverConfigsAtom);
+  const current = registry.get(presentationsWithProvidersAtom);
+  if (current !== lastPresentations) {
+    lastPresentations = current;
+    lastConfigs = new Map([...current].map(([id, { serverConfig }]) => [id, serverConfig]));
+  }
+  return lastConfigs;
+};
 
 /** Everything the sidebar shows, from the data T3 already has. */
 export function useUsage() {

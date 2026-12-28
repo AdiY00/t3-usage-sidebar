@@ -36,7 +36,7 @@ export const mainModule = Effect.fnUntraced(function* (main: string, module: str
     return yield* new T3Changed({ message: "the footer of the sidebar is built in another way" });
   }
 
-  const props = `{react:${react},jsx:${jsx},registry:${registry},serverConfigsAtom:${environments}.serverConfigsAtom}`;
+  const props = `{react:${react},jsx:${jsx},registry:${registry},serverConfigsAtom:${environments}.serverConfigsAtom,presentationsWithProvidersAtom:${environments}.presentationsWithProvidersAtom}`;
   // A function of its own, because a variable in the footer can have the same short name as one of these.
   return `${main.slice(0, end)}t3UsageSidebarElement(),${main.slice(end)}
 import t3UsageSidebar from "./${module}";

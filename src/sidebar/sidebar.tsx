@@ -165,20 +165,22 @@ export function Sidebar() {
   const { providers, ...view } = usage;
   return (
     <div className="t3-usage">
-      <Resizable>
-        {providers.map((provider) => {
-          const [account, ...others] = provider.accounts;
-          return (
-            <section key={provider.driver} data-driver={provider.driver}>
-              {account && others.length === 0 ? (
-                <Single provider={provider} account={account} view={view} />
-              ) : (
-                <Several provider={provider} view={view} />
-              )}
-            </section>
-          );
-        })}
-      </Resizable>
+      {providers.length > 0 && (
+        <Resizable>
+          {providers.map((provider) => {
+            const [account, ...others] = provider.accounts;
+            return (
+              <section key={provider.driver} data-driver={provider.driver}>
+                {account && others.length === 0 ? (
+                  <Single provider={provider} account={account} view={view} />
+                ) : (
+                  <Several provider={provider} view={view} />
+                )}
+              </section>
+            );
+          })}
+        </Resizable>
+      )}
       <Refresh {...usage} />
     </div>
   );
