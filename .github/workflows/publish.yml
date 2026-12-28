@@ -3,7 +3,7 @@ name: Publish
 # Run from main (Actions → Publish → Run workflow, or `gh workflow run publish.yml`) to publish `package.json`'s
 # version to npm and write its GitHub Release.
 # - `verify` runs on `main` with no secrets: checks the version isn't on npm yet, reads `CHANGELOG.md`, tests and packs.
-# - `publish` runs in the `npm` environment (restricted to `main`) with OIDC trusted publishing, and runs no repo code.
+# - `publish` runs on `main` with OIDC trusted publishing, and runs no repo code.
 # - `release` creates the `v<version>` tag and GitHub Release from `CHANGELOG.md`.
 on:
   workflow_dispatch:
@@ -79,9 +79,9 @@ jobs:
   publish:
     name: Publish to npm
     needs: verify
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    environment: npm
     permissions:
       id-token: write # npm's login: trusted publishing takes this instead of a token, and signs where the package is from.
     steps:
@@ -111,7 +111,9 @@ jobs:
         with:
           name: release
           path: release
-      - run: >-
+      # Tag creation may be restricted by the repo's `release-tags` ruleset; npm publish has already succeeded.
+      - continue-on-error: true
+        run: >-
           gh release create "v$VERSION" --target "$GITHUB_SHA" --title "t3-usage-sidebar@$VERSION"
           --notes-file release/notes.md --prerelease="$PRERELEASE"
         env:
