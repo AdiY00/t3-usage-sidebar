@@ -5,6 +5,7 @@ import { age, countdown, resetText, rowsOf, runsOut, type Account, type Limit, t
 import { Menu, MenuButton } from "./menu.tsx";
 import { isRefreshKey, refreshAriaKey, refreshKeyLabel } from "./refresh-key.ts";
 import { Resizable } from "./resizable.tsx";
+import { useReorder } from "./use-reorder.ts";
 import { useUsage, type Provider } from "./use-usage.ts";
 
 /** How to show a limit. T3's "Show usage consumed" setting decides `showUsed`. */
@@ -71,7 +72,7 @@ function Title({ provider: { driver, name, defaults } }: { provider: Provider })
 function Single({ provider, account, view }: { provider: Provider; account: Account; view: View }) {
   return (
     <>
-      <header className="title" {...hint(provider.name, account, account.limits, view)}>
+      <header className="title select-none" {...hint(provider.name, account, account.limits, view)}>
         <Title provider={provider} />
       </header>
       {account.lines.map((line) => {
@@ -100,7 +101,7 @@ function Single({ provider, account, view }: { provider: Provider; account: Acco
 function Several({ provider, view }: { provider: Provider; view: View }) {
   return (
     <>
-      <header className="row pair title">
+      <header className="row pair title select-none">
         <span>
           <Title provider={provider} />
         </span>
@@ -177,14 +178,15 @@ function Refresh({ providers, now, refreshing, refresh }: ReturnType<typeof useU
 export function Sidebar() {
   const usage = useUsage();
   const { providers, ...view } = usage;
+  const { ordered, sectionProps } = useReorder(providers);
   return (
     <div className="t3-usage">
       {providers.length > 0 && (
         <Resizable>
-          {providers.map((provider) => {
+          {ordered.map((provider) => {
             const [account, ...others] = provider.accounts;
             return (
-              <section key={provider.driver} data-driver={provider.driver}>
+              <section key={provider.driver} {...sectionProps(provider.driver)}>
                 {account && others.length === 0 ? (
                   <Single provider={provider} account={account} view={view} />
                 ) : (

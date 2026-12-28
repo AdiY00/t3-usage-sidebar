@@ -13,6 +13,7 @@ export function MenuButton({ id, icon, name }: Owner) {
     <button
       type="button"
       popoverTarget={id}
+      aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
       // T3's own classes for a button in the sidebar.
       className="rounded-lg outline-none hover:bg-black/[0.035] dark:hover:bg-white/[0.08] focus-visible:ring-2 focus-visible:ring-ring"
     >
