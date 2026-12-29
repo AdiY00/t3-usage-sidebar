@@ -16,17 +16,18 @@
 </div>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/AdiY00/t3-usage-sidebar/main/screenshot.png" width="400" alt="Codex, Claude, OpenCode and Antigravity with their limits and reset countdowns" />
+  <img src="https://raw.githubusercontent.com/AdiY00/t3-usage-sidebar/main/screenshot.png" width="700" alt="T3 Code with Codex, four Claude accounts, Antigravity and OpenCode limits in the sidebar" />
 </p>
 
 ## Highlights ✨
 
-- **Every limit in one place** — Codex, Claude, OpenCode and Antigravity, with the time until each reset
+- **Every limit in one place** — Codex, Claude, Antigravity and OpenCode, with the time until each reset
 - **Shows if you go too fast** — a line on each bar marks an even pace
 - **Several accounts** — one row each, in the color you gave it in T3
 - **One menu per provider** — set the effort and the model for all its accounts at once
+- **Drag to reorder & resize** — reorder providers by drag or keyboard, and resize or collapse the limits list
 - **Rebuilds itself** after each T3 update
-- **One click refreshes everything** — and you see how old the numbers are
+- **One click or `⇧ ⌘ U` refreshes everything** — and you see how old the numbers are
 - **Private** — it reads only what T3 already shows, and sends nothing anywhere
 
 ## Installation 📦
@@ -62,12 +63,6 @@ That is all: it rebuilds itself after each T3 update.
 - **Updated 4m ago:** the age of the oldest number. Click it—or press `⇧ ⌘ U` on macOS (`Alt Shift U` elsewhere)—to read the limits of all accounts again. If it stays old, one account can't be read: hover its row to see its age.
 - **Order of the providers:** drag a provider's name row up or down. With the keyboard, focus its name and press `Alt` + `↑` or `↓`. The order is remembered.
 - **Handle at the top:** drag it to change the height, and the limits scroll if they don't fit. Double-click (or drag all the way down) to collapse and expand it while remembering your height; `Alt` + double-click (or `Home`) brings back the usual height. The arrow keys, `Enter`, and `Space` work too. For the width, drag the edge of T3's sidebar.
-
-### Several accounts
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/AdiY00/t3-usage-sidebar/main/accounts.png" width="400" alt="Four Claude accounts, each with its own session and weekly bar" />
-</p>
 
 ### The effort and model for every account
 
