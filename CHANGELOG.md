@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- **Reorder providers:** drag any provider header to change its order in the sidebar, or focus a header and press `Alt ↑` / `Alt ↓`. Your order is saved across reloads and keeps hidden providers' places.
+
 ## 0.2.0
 
 Built for T3 Code 0.1.18 (and still works with 0.1.17).
