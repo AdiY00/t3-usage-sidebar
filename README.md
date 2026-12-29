@@ -16,7 +16,7 @@
 </div>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/AdiY00/t3-usage-sidebar/main/screenshot.png" width="700" alt="T3 Code with Codex, four Claude accounts, Antigravity and OpenCode limits in the sidebar" />
+  <img src="https://raw.githubusercontent.com/AdiY00/t3-usage-sidebar/main/menu.png" width="700" alt="T3 Code showing Codex, four Claude accounts, Antigravity and OpenCode limits in the sidebar with the Claude model and effort menu open" />
 </p>
 
 ## Highlights ✨
@@ -66,11 +66,7 @@ That is all: it rebuilds itself after each T3 update.
 
 ### The effort and model for every account
 
-Click a provider's name. T3 remembers the effort per account, so without this an account you haven't used yet starts on the model's own default.
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/AdiY00/t3-usage-sidebar/main/menu.png" width="700" alt="The Claude menu with a model and an effort for all four accounts" />
-</p>
+Click a provider's name (shown open above). T3 remembers the effort per account, so without this an account you haven't used yet starts on the model's own default.
 
 The provider behind T3's default account also shows its models. That choice becomes T3's default for new threads, also in projects that had the same default. Existing threads don't change.
 
