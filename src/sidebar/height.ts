@@ -1,7 +1,7 @@
 /** The least that is still useful: a provider's name and two of its limits. */
 const smallest = 80;
 
-/** Dragging past this point snaps the list closed. */
+/** Dragging past this point snaps the list closed. @internal Exported for its test. */
 export const collapseBelow = smallest / 2;
 
 /** Leaves T3's threads at least 40% of the window, whatever was chosen in a larger one. */

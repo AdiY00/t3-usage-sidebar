@@ -2,8 +2,8 @@
 # Installs the tools of tools.tsv on Ubuntu (amd64 or arm64), each at its pinned release and
 # checked against its pinned sha256 before anything is installed.
 #
-#   sh tools/ubuntu.sh            installs into /usr/local (run as root)
-#   PREFIX="$HOME/.local" sh tools/ubuntu.sh
+#   sh kits/repo/tools/ubuntu.sh            installs into /usr/local (run as root)
+#   PREFIX="$HOME/.local" sh kits/repo/tools/ubuntu.sh
 #
 # It needs curl, tar, unzip and sha256sum, and installs nothing else.
 set -eu

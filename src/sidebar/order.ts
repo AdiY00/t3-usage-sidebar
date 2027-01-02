@@ -1,6 +1,6 @@
 const storageKey = "t3-usage-sidebar:order";
 
-/** Reads a saved order of drivers. It is empty if there is none that makes sense. */
+/** Reads a saved order of drivers. It is empty if there is none that makes sense. @internal Exported for its test. */
 export function savedOrder(text: string | null): string[] {
   try {
     const order: unknown = JSON.parse(text ?? "[]");
