@@ -7,7 +7,7 @@ import { findNames, findPlace } from "./find.ts";
 // registry.get(environments.serverConfigsAtom), but not the `options.registry.get(…)` of a helper
 const serverConfigs = /(?<![$\w.])(?<registry>[$\w]+)\.get\((?<environments>[$\w]+)\.serverConfigsAtom\)/g;
 // <SidebarFooter className="@container">{[ …
-const footerContent = /\(0,(?<jsx>[$\w]+)\.jsxs\)\((?<component>[$\w]+),\{className:`@container`,children:\[/g;
+const footerContent = /(?<![$\w])(?<jsx>[$\w]+)\.jsxs\)?\((?<component>[$\w]+),\{className:`@container`,children:\[/g;
 // function SidebarFooter(…) { … "data-slot": "sidebar-footer"
 const footerSlot = /"data-slot":`sidebar-footer`/g;
 

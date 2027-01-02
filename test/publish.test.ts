@@ -37,6 +37,10 @@ const g=(select)=>select({stickyOptionsByModelByProvider:{}}),h=()=>()=>{};
 const i={get:(atom)=>atom===k?new Map([["server",{serverConfig:{providers:[{instanceId:"claude",driver:"claudeAgent",enabled:true,models:[]}],settings:{}}}]]):new Map([["server",{settings:{}}]]),subscribe:()=>()=>{}},j={},k={};
 export{b,c,d,e,f,g,h,i,j,k};`;
 
+/** T3 0.1.19 is minified in another way: it calls `Q.jsx(…)` where 0.1.18 has `(0,Q.jsx)(…)`. */
+const since0119 = (code: string) =>
+  code.replaceAll("return(", "return (").replaceAll(/\(0,(?<name>[$\w]+\.\w+)\)\(/g, "$<name>(");
+
 /** A small T3 in a temporary folder, and the ways to change it and to build from it. */
 const setup = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
@@ -59,28 +63,34 @@ const setup = Effect.gen(function* () {
 });
 
 layer(NodeServices.layer)("publish", (it) => {
-  it.effect("shows the limits above T3's own footer", () =>
+  it.effect("shows the limits above T3's own footer, in T3 0.1.18 and 0.1.19", () =>
     Effect.gen(function* () {
-      const { frontend, read, build } = yield* setup;
-      expect(yield* build).toBe(true);
-      const page: unknown = yield* Effect.promise(() => import(pathToFileURL(join(frontend, "assets/main-1.js")).href));
-      const refreshKey = navigator.platform.startsWith("Mac") ? "⇧⌘U" : "Alt+Shift+U";
-      expect(page).toHaveProperty(
-        "text",
-        "Claude session weekly Work 90% 70% Home 80% 60% " +
-          `Antigravity Claude and GPT Session 100% idle Weekly 0% Updated 3h 5m ago ${refreshKey} Usage`,
-      );
-      const version = /css\?v=(\w+)">\n<\/head>/.exec(yield* read("index.html"))?.[1];
-      const address = (file: string): [string, string] => [`/assets/${file}`, `/assets/${file}?v=${version}`];
-      const imports = Object.fromEntries(["main-1.js", "t3-usage-sidebar.js"].map(address));
-      // T3 loads these late, and a module script before an import map doesn't use it.
-      expect(yield* read("index.html")).toBe(
-        `<head><script type="importmap">${JSON.stringify({ imports })}</script>` +
-          '<script type="module" src="/assets/main-1.js"></script>' +
-          `<link rel="stylesheet" href="${address("t3-usage-sidebar.css")[1]}">\n</head>`,
-      );
-      const fs = yield* FileSystem.FileSystem;
-      expect(yield* read("assets/t3-usage-sidebar.css")).toBe(yield* fs.readFileString(join(dist, "sidebar.css")));
+      for (const codeOf of [(code: string) => code, since0119]) {
+        const { frontend, read, build, write } = yield* setup;
+        yield* write("assets/ChatView-1.js", codeOf(chatView));
+        yield* write("assets/main-1.js", codeOf(main));
+        expect(yield* build).toBe(true);
+        const page: unknown = yield* Effect.promise(
+          () => import(pathToFileURL(join(frontend, "assets/main-1.js")).href),
+        );
+        const refreshKey = navigator.platform.startsWith("Mac") ? "⇧⌘U" : "Alt+Shift+U";
+        expect(page).toHaveProperty(
+          "text",
+          "Claude session weekly Work 90% 70% Home 80% 60% " +
+            `Antigravity Claude and GPT Session 100% idle Weekly 0% Updated 3h 5m ago ${refreshKey} Usage`,
+        );
+        const version = /css\?v=(\w+)">\n<\/head>/.exec(yield* read("index.html"))?.[1];
+        const address = (file: string): [string, string] => [`/assets/${file}`, `/assets/${file}?v=${version}`];
+        const imports = Object.fromEntries(["main-1.js", "t3-usage-sidebar.js"].map(address));
+        // T3 loads these late, and a module script before an import map doesn't use it.
+        expect(yield* read("index.html")).toBe(
+          `<head><script type="importmap">${JSON.stringify({ imports })}</script>` +
+            '<script type="module" src="/assets/main-1.js"></script>' +
+            `<link rel="stylesheet" href="${address("t3-usage-sidebar.css")[1]}">\n</head>`,
+        );
+        const fs = yield* FileSystem.FileSystem;
+        expect(yield* read("assets/t3-usage-sidebar.css")).toBe(yield* fs.readFileString(join(dist, "sidebar.css")));
+      }
     }),
   );
 

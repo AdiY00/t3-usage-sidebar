@@ -9,9 +9,9 @@ const helpers = [
   // const save = useAtomCommand(serverEnvironment.updateSettings, …)
   /=(?<useAtomCommand>[$\w]+)\((?<serverEnvironment>[$\w]+)\.updateSettings,/g,
   // const showUsed = useClientSettings(…), ref = useRef(null), now = useNow(), at = Date.parse(…)
-  /(?<![$\w])(?<useClientSettings>[$\w]+)\([$\w]+\),[$\w]+=\(0,[$\w]+\.useRef\)\(null\),[$\w]+=[$\w]+\(\),[$\w]+=Date\.parse\(/g,
+  /(?<![$\w])(?<useClientSettings>[$\w]+)\([$\w]+\),[$\w]+=(?:\(0,)?[$\w]+\.useRef\)?\(null\),[$\w]+=[$\w]+\(\),[$\w]+=Date\.parse\(/g,
   // <ProviderInstanceIcon driverKind={…} />
-  /\.jsx\)\((?<ProviderInstanceIcon>[$\w]+),\{driverKind:/g,
+  /\.jsx\)?\((?<ProviderInstanceIcon>[$\w]+),\{driverKind:/g,
   // collectLimitPools(collectLimitAccounts(new Map(…
   /(?<![$\w])(?<collectLimitPools>[$\w]+)\((?<collectLimitAccounts>[$\w]+)\(new Map\(/g,
   // useComposerDraftStore.getState().stickyOptionsByModelByProvider

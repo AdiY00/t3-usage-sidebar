@@ -4,6 +4,7 @@ import { T3Changed } from "../errors.ts";
 
 // T3's code is minified, so its names change with each release. What stays is the code around them: property names,
 // texts and the order of calls. Each pattern here describes that, with `[$\w]+` for a name that can be anything.
+// T3 0.1.18 calls `(0,React.useRef)(…)`, and 0.1.19 calls `React.useRef(…)`. The patterns match both.
 
 /**
  * Reads the names that a pattern captures. It may fit several places if all of them give the same names.
