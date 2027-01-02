@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- **Keeps working when T3's app gets a new name on macOS:** an update can turn `T3 Code (Beta)` into `T3 Code (Nightly)`. The background job looked for the old name and stopped, and now it finds the new one. Run `npx t3-usage-sidebar@latest` once to get this.
+
 ## 0.3.1
 
 - **Works with T3 Code 0.1.19:** T3 builds its web client in a new way, and the patch now finds its places in both. Checked with the nightly of January 2, 2027. T3 Code 0.1.18 still works.
