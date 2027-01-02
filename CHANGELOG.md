@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Works with T3 Code 0.1.19:** T3 builds its web client in a new way, and the patch now finds its places in both. Checked with the nightly of January 2, 2027. T3 Code 0.1.18 still works.
+
 ## 0.3.0
 
 - **Reorder providers:** drag any provider header to change its order in the sidebar, or focus a header and press `Alt ↑` / `Alt ↓`. Your order is saved across reloads and keeps hidden providers' places.

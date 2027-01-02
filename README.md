@@ -32,7 +32,7 @@
 
 ## Installation 📦
 
-Requires Node.js 22 or later, and T3 Code. Built for T3 Code 0.1.18.
+Requires Node.js 22 or later, and T3 Code. Built for T3 Code 0.1.18, and works with the 0.1.19 nightly.
 
 ```bash
 npx t3-usage-sidebar
