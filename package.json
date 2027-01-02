@@ -27,13 +27,12 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "build": "tsdown",
     "typecheck": "effect-tsgo tsrs --noEmit && tsrs --noEmit -p src/sidebar",
-    "lint": "oxlint --type-aware && stylelint 'src/**/*.css'",
+    "lint": "oxfmt --check && oxlint --type-aware && stylelint 'src/**/*.css'",
     "format": "oxfmt",
-    "format:check": "oxfmt --check",
-    "knip": "knip",
     "test": "tsdown && vitest run",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm test",
-    "prepublishOnly": "pnpm verify"
+    "verify": "node scripts/verify.ts",
+    "verify:full": "node scripts/verify.ts --full",
+    "prepublishOnly": "pnpm verify --full"
   },
   "devDependencies": {
     "@effect/platform-node": "4.2.3",
@@ -46,6 +45,8 @@
     "effect": "4.2.3",
     "eslint-plugin-regexp": "3.3.3",
     "knip": "6.59.0",
+    "oxc-parser": "0.165.1",
+    "oxc-resolver": "11.25.1",
     "oxfmt": "0.85.0",
     "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",

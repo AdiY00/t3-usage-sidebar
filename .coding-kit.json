@@ -1,0 +1,85 @@
+{
+  "commit": "1ba8e4cd8541fa92a560d6266cb02eebde4327b6",
+  "files": {
+    ".betterleaks.toml": {
+      "from": "kits/repo/betterleaks.toml",
+      "sha256": "28c010a7187cf56f5345b4df5912e9275d7adb43a7e70423100888f06a845d59"
+    },
+    ".claude/agents/code-reviewer.md": {
+      "from": "agents/code-reviewer.md",
+      "sha256": "d3006c024195bbf8b7517794dea0ba74acf8ec4cc49baf505d0627dd1de0b621"
+    },
+    ".claude/agents/security-auditor.md": {
+      "from": "agents/security-auditor.md",
+      "sha256": "84f0ce75861a8289a749296d5bc1e4dd3d2d45b2436402e3730c94900cd2d0ad"
+    },
+    ".claude/hooks/git-restore.mts": {
+      "from": "kits/repo/claude/hooks/git-restore.mts",
+      "sha256": "2f950ae65e3c9291a28406b08b7989218844a3b21bd486f83ff22bc5f221ab1d"
+    },
+    ".claude/settings.json": {
+      "from": "kits/repo/claude/settings.json",
+      "sha256": "7e4ec96f6e594b48e044cde2534a338d2295c26dbb3f3ba95523ecb92d67b42c"
+    },
+    ".githooks/commit-msg": {
+      "from": "kits/repo/githooks/commit-msg",
+      "sha256": "9aa512eb463e2253d0cb033c122b6f9ec3c81278eea95638f4bf9d91ac5847a5"
+    },
+    ".githooks/pre-push": {
+      "from": "kits/repo/githooks/pre-push",
+      "sha256": "5d184ec5ff846632453e497b84ace51f98825da52e693c880bde46de69c62874",
+      "overrides": [
+        {
+          "name": "betterleaks",
+          "reason": "A push without the secret scan is refused here, since a pushed secret is public",
+          "kit": "\tnode --run verify -- --quiet\n",
+          "here": "\t# verify skips a scan whose tool is missing, but after a push a secret is public.\n\tif ! command -v betterleaks >/dev/null 2>&1; then\n\t\techo \"pre-push: betterleaks is missing, so nothing checks this push for secrets; install it (brew install betterleaks)\" >&2\n\t\texit 1\n\tfi\n\tnode --run verify -- --quiet\n"
+        }
+      ]
+    },
+    ".github/actionlint.yaml": {
+      "from": "kits/github-actions/actionlint.yaml",
+      "sha256": "2a6a9dea307c89ebcf60c258b900b073d538808cf946e15fb73ab98606211430"
+    },
+    ".github/zizmor.yml": {
+      "from": "kits/github-actions/zizmor.yml",
+      "sha256": "dd9a28aa7ffe91ec2441567309570df7bbd9332a9b4f7d0aa33405cdd7bb4622"
+    },
+    "scripts/check-deps.ts": {
+      "from": "kits/repo/verify/check-deps.ts",
+      "sha256": "384c72ddfce4f3fd08af590b93e1c91df7573aeda36da07859726dbeadade45e"
+    },
+    "scripts/check-diff-integrity.ts": {
+      "from": "kits/repo/verify/check-diff-integrity.ts",
+      "sha256": "d65591516f55f4184cff32eef29691e54f6a9932315fce24bec984dbf452eba4"
+    },
+    "scripts/check-drift.ts": {
+      "from": "kits/repo/verify/check-drift.ts",
+      "sha256": "e35e404a9affb4846a3ede1baba7410442e2778d6c2dd57dcbf69fd172af2f56"
+    },
+    "scripts/check-public-hygiene.ts": {
+      "from": "kits/repo/verify/check-public-hygiene.ts",
+      "sha256": "c8c00a17786f16fd1bb0b1fe33116df5c295f2000abf38458d370499de0347b4"
+    },
+    "scripts/check-unicode.ts": {
+      "from": "kits/repo/verify/check-unicode.ts",
+      "sha256": "d1c172018de00dcc149b2792fb05b300be6073c1ffb39b090ca264dbce0f8250"
+    },
+    "scripts/check-workflows.ts": {
+      "from": "kits/github-actions/scripts/check-workflows.ts",
+      "sha256": "8d86035bd7e6dc7a6124e9fc126c36d1c0ca0f37f48b7055640668429390aa76"
+    },
+    "scripts/suite-lock.ts": {
+      "from": "kits/repo/verify/suite-lock.ts",
+      "sha256": "b8bbc9462d3697e6601b5be2603d066827e61432a38a848b469cd7763ceb2b54"
+    },
+    "scripts/verify.ts": {
+      "from": "kits/repo/verify/verify.ts",
+      "sha256": "4c81e51db7af9f4915e42d5e283c3a1707702a92d18cc6ab4deb12092a22d025"
+    },
+    "tools/ubuntu.sh": {
+      "from": "kits/repo/tools/ubuntu.sh",
+      "sha256": "a54948e1d1ae9aa201c4e633e375a7a73e06869b653aba301cb2a2897db93685"
+    }
+  }
+}

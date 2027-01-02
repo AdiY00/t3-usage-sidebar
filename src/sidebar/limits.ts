@@ -32,7 +32,7 @@ export interface Account {
 
 const clamp = (value: number) => Math.min(100, Math.max(0, value));
 
-/** Rounds the same way as T3's own usage page. */
+/** Rounds the same way as T3's own usage page. @internal Exported for its test. */
 export function limitOf(window: UsageWindow, now: number): Limit {
   const reset = Date.parse(window.resetsAt ?? "");
   const length = (window.windowDurationMins ?? 0) * 60_000;
